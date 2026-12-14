@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -23,26 +23,28 @@ export type CarrierAccountRegistrationStatus = {
 export const CarrierAccountRegistrationStatus$inboundSchema: z.ZodMiniType<
   CarrierAccountRegistrationStatus,
   unknown
-> = z.pipe(
-  z.object({
-    carrier_account: z.optional(z.string()),
-    object_created: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    object_owner: z.optional(z.string()),
-    object_updated: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    status: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "carrier_account": "carrierAccount",
-      "object_created": "objectCreated",
-      "object_owner": "objectOwner",
-      "object_updated": "objectUpdated",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      carrier_account: z.optional(z.string()),
+      object_created: z.optional(
+        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
+      ),
+      object_owner: z.optional(z.string()),
+      object_updated: z.optional(
+        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
+      ),
+      status: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "carrier_account": "carrierAccount",
+        "object_created": "objectCreated",
+        "object_owner": "objectOwner",
+        "object_updated": "objectUpdated",
+      });
+    }),
+  )
 );
 
 export function carrierAccountRegistrationStatusFromJSON(

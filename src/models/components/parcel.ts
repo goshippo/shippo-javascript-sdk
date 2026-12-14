@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -106,47 +106,56 @@ export type Parcel = {
 };
 
 /** @internal */
-export const ObjectState$inboundSchema: z.ZodMiniEnum<typeof ObjectState> = z
-  .enum(ObjectState);
+export const ObjectState$inboundSchema: z.ZodMiniEnum<typeof ObjectState> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(ObjectState));
 /** @internal */
 export const ObjectState$outboundSchema: z.ZodMiniEnum<typeof ObjectState> =
   ObjectState$inboundSchema;
 
 /** @internal */
-export const Parcel$inboundSchema: z.ZodMiniType<Parcel, unknown> = z.pipe(
-  z.object({
-    extra: z.optional(ParcelExtra$inboundSchema),
-    metadata: z.optional(z.string()),
-    mass_unit: WeightUnitEnum$inboundSchema,
-    weight: z.string(),
-    distance_unit: DistanceUnitEnum$inboundSchema,
-    height: z.string(),
-    length: z.string(),
-    width: z.string(),
-    object_created: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    object_id: z.optional(z.string()),
-    object_owner: z.optional(z.string()),
-    object_state: z.optional(ObjectState$inboundSchema),
-    object_updated: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    template: z.optional(ParcelTemplateEnumSet$inboundSchema),
-    test: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "mass_unit": "massUnit",
-      "distance_unit": "distanceUnit",
-      "object_created": "objectCreated",
-      "object_id": "objectId",
-      "object_owner": "objectOwner",
-      "object_state": "objectState",
-      "object_updated": "objectUpdated",
-    });
-  }),
-);
+export const Parcel$inboundSchema: z.ZodMiniType<Parcel, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        extra: z.optional(ParcelExtra$inboundSchema),
+        metadata: z.optional(z.string()),
+        mass_unit: WeightUnitEnum$inboundSchema,
+        weight: z.string(),
+        distance_unit: DistanceUnitEnum$inboundSchema,
+        height: z.string(),
+        length: z.string(),
+        width: z.string(),
+        object_created: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        object_id: z.optional(z.string()),
+        object_owner: z.optional(z.string()),
+        object_state: z.optional(ObjectState$inboundSchema),
+        object_updated: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        template: z.optional(ParcelTemplateEnumSet$inboundSchema),
+        test: z.optional(z.boolean()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "mass_unit": "massUnit",
+          "distance_unit": "distanceUnit",
+          "object_created": "objectCreated",
+          "object_id": "objectId",
+          "object_owner": "objectOwner",
+          "object_state": "objectState",
+          "object_updated": "objectUpdated",
+        });
+      }),
+    )
+  );
 /** @internal */
 export type Parcel$Outbound = {
   extra?: ParcelExtra$Outbound | undefined;
@@ -167,40 +176,42 @@ export type Parcel$Outbound = {
 };
 
 /** @internal */
-export const Parcel$outboundSchema: z.ZodMiniType<Parcel$Outbound, Parcel> = z
-  .pipe(
-    z.object({
-      extra: z.optional(ParcelExtra$outboundSchema),
-      metadata: z.optional(z.string()),
-      massUnit: WeightUnitEnum$outboundSchema,
-      weight: z.string(),
-      distanceUnit: DistanceUnitEnum$outboundSchema,
-      height: z.string(),
-      length: z.string(),
-      width: z.string(),
-      objectCreated: z.optional(
-        z.pipe(z.date(), z.transform(v => v.toISOString())),
-      ),
-      objectId: z.optional(z.string()),
-      objectOwner: z.optional(z.string()),
-      objectState: z.optional(ObjectState$outboundSchema),
-      objectUpdated: z.optional(
-        z.pipe(z.date(), z.transform(v => v.toISOString())),
-      ),
-      template: z.optional(ParcelTemplateEnumSet$outboundSchema),
-      test: z.optional(z.boolean()),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        massUnit: "mass_unit",
-        distanceUnit: "distance_unit",
-        objectCreated: "object_created",
-        objectId: "object_id",
-        objectOwner: "object_owner",
-        objectState: "object_state",
-        objectUpdated: "object_updated",
-      });
-    }),
+export const Parcel$outboundSchema: z.ZodMiniType<Parcel$Outbound, Parcel> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        extra: z.optional(ParcelExtra$outboundSchema),
+        metadata: z.optional(z.string()),
+        massUnit: WeightUnitEnum$outboundSchema,
+        weight: z.string(),
+        distanceUnit: DistanceUnitEnum$outboundSchema,
+        height: z.string(),
+        length: z.string(),
+        width: z.string(),
+        objectCreated: z.optional(
+          z.pipe(z.date(), z.transform(v => v.toISOString())),
+        ),
+        objectId: z.optional(z.string()),
+        objectOwner: z.optional(z.string()),
+        objectState: z.optional(ObjectState$outboundSchema),
+        objectUpdated: z.optional(
+          z.pipe(z.date(), z.transform(v => v.toISOString())),
+        ),
+        template: z.optional(ParcelTemplateEnumSet$outboundSchema),
+        test: z.optional(z.boolean()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          massUnit: "mass_unit",
+          distanceUnit: "distance_unit",
+          objectCreated: "object_created",
+          objectId: "object_id",
+          objectOwner: "object_owner",
+          objectState: "object_state",
+          objectUpdated: "object_updated",
+        });
+      }),
+    )
   );
 
 export function parcelToJSON(parcel: Parcel): string {

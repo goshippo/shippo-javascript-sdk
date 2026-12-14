@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -21,11 +21,13 @@ export type CarrierAccountPaginatedList = {
 export const CarrierAccountPaginatedList$inboundSchema: z.ZodMiniType<
   CarrierAccountPaginatedList,
   unknown
-> = z.object({
-  next: z.optional(z.string()),
-  previous: z.optional(z.string()),
-  results: z.optional(z.array(CarrierAccountWithExtraInfo$inboundSchema)),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    next: z.optional(z.string()),
+    previous: z.optional(z.string()),
+    results: z.optional(z.array(CarrierAccountWithExtraInfo$inboundSchema)),
+  })
+);
 
 export function carrierAccountPaginatedListFromJSON(
   jsonString: string,

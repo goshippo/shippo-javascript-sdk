@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   ParcelExtra,
   ParcelExtra$Outbound,
@@ -55,19 +56,21 @@ export type ParcelCreateFromTemplateRequest$Outbound = {
 export const ParcelCreateFromTemplateRequest$outboundSchema: z.ZodMiniType<
   ParcelCreateFromTemplateRequest$Outbound,
   ParcelCreateFromTemplateRequest
-> = z.pipe(
-  z.object({
-    extra: z.optional(ParcelExtra$outboundSchema),
-    metadata: z.optional(z.string()),
-    massUnit: WeightUnitEnum$outboundSchema,
-    weight: z.string(),
-    template: ParcelTemplateEnumSet$outboundSchema,
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      massUnit: "mass_unit",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      extra: z.optional(ParcelExtra$outboundSchema),
+      metadata: z.optional(z.string()),
+      massUnit: WeightUnitEnum$outboundSchema,
+      weight: z.string(),
+      template: ParcelTemplateEnumSet$outboundSchema,
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        massUnit: "mass_unit",
+      });
+    }),
+  )
 );
 
 export function parcelCreateFromTemplateRequestToJSON(

@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   WeightUnitEnum,
   WeightUnitEnum$outboundSchema,
@@ -36,17 +37,19 @@ export const UserParcelTemplateWithCarrierTemplateCreateRequest$outboundSchema:
   z.ZodMiniType<
     UserParcelTemplateWithCarrierTemplateCreateRequest$Outbound,
     UserParcelTemplateWithCarrierTemplateCreateRequest
-  > = z.pipe(
-    z.object({
-      template: z.optional(z.string()),
-      weight: z.optional(z.string()),
-      weightUnit: z.optional(WeightUnitEnum$outboundSchema),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        weightUnit: "weight_unit",
-      });
-    }),
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        template: z.optional(z.string()),
+        weight: z.optional(z.string()),
+        weightUnit: z.optional(WeightUnitEnum$outboundSchema),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          weightUnit: "weight_unit",
+        });
+      }),
+    )
   );
 
 export function userParcelTemplateWithCarrierTemplateCreateRequestToJSON(

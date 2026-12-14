@@ -3,13 +3,11 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 
 /**
- * Current state of the order. See the [orders tutorial](https://docs.goshippo.com/docs/orders/orders/)
- *
- * @remarks
- * for the logic of how the status is handled.
+ * Current state of the order. See the [orders tutorial](https://docs.goshippo.com/docs/orders/orders/) for the logic of how the status is handled.
  */
 export const OrderStatusEnum = {
   Unknown: "UNKNOWN",
@@ -21,17 +19,14 @@ export const OrderStatusEnum = {
   Shipped: "SHIPPED",
 } as const;
 /**
- * Current state of the order. See the [orders tutorial](https://docs.goshippo.com/docs/orders/orders/)
- *
- * @remarks
- * for the logic of how the status is handled.
+ * Current state of the order. See the [orders tutorial](https://docs.goshippo.com/docs/orders/orders/) for the logic of how the status is handled.
  */
 export type OrderStatusEnum = ClosedEnum<typeof OrderStatusEnum>;
 
 /** @internal */
 export const OrderStatusEnum$inboundSchema: z.ZodMiniEnum<
   typeof OrderStatusEnum
-> = z.enum(OrderStatusEnum);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(OrderStatusEnum));
 /** @internal */
 export const OrderStatusEnum$outboundSchema: z.ZodMiniEnum<
   typeof OrderStatusEnum

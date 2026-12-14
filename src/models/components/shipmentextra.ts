@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -159,10 +159,7 @@ export type ReturnServiceType =
   | ShipmentExtraReturnServiceTypeLasershipEnum;
 
 /**
- * Request standard or adult signature confirmation. You can alternatively request Certified Mail (USPS only)
- *
- * @remarks
- * or Indirect signature (FedEx only) or Carrier Confirmation (Deutsche Post only).
+ * Request standard or adult signature confirmation. You can alternatively request Certified Mail (USPS only) or Indirect signature (FedEx only) or Carrier Confirmation (Deutsche Post only).
  */
 export const SignatureConfirmation = {
   Standard: "STANDARD",
@@ -172,10 +169,7 @@ export const SignatureConfirmation = {
   CarrierConfirmation: "CARRIER_CONFIRMATION",
 } as const;
 /**
- * Request standard or adult signature confirmation. You can alternatively request Certified Mail (USPS only)
- *
- * @remarks
- * or Indirect signature (FedEx only) or Carrier Confirmation (Deutsche Post only).
+ * Request standard or adult signature confirmation. You can alternatively request Certified Mail (USPS only) or Indirect signature (FedEx only) or Carrier Confirmation (Deutsche Post only).
  */
 export type SignatureConfirmation = ClosedEnum<typeof SignatureConfirmation>;
 
@@ -194,11 +188,7 @@ export type ShipmentExtra = {
   ancillaryEndorsement?: AncillaryEndorsement | undefined;
   appropriationNumber?: UPSReferenceFields | undefined;
   /**
-   * Request `true` to give carrier permission to leave the parcel in a safe place if no one answers the
-   *
-   * @remarks
-   * door (where supported). When set to `false`, if no one is available to receive the item, the parcel
-   * will not be left (*surcharges may be applicable).
+   * Request `true` to give carrier permission to leave the parcel in a safe place if no one answers the door (where supported). When set to `false`, if no one is available to receive the item, the parcel will not be left (*surcharges may be applicable).
    */
   authorityToLeave?: boolean | undefined;
   billOfLadingNumber?: UPSReferenceFields | undefined;
@@ -247,11 +237,7 @@ export type ShipmentExtra = {
    */
   customerReference?: CustomerReference | undefined;
   /**
-   * Container for specifying the presence of dangerous materials. This is specific to USPS, and if any contents
-   *
-   * @remarks
-   * are provided, only certain USPS service levels will be eligible. For more information, see our
-   * [guide on hazardous or dangerous materials shipping](https://docs.goshippo.com/docs/shipments/hazmat/).
+   * Container for specifying the presence of dangerous materials. This is specific to USPS, and if any contents are provided, only certain USPS service levels will be eligible. For more information, see our [guide on hazardous or dangerous materials shipping](https://docs.goshippo.com/docs/shipments/hazmat/).
    */
   dangerousGoods?: DangerousGoodsObject | undefined;
   /**
@@ -277,10 +263,9 @@ export type ShipmentExtra = {
    */
   fulfillmentCenter?: string | undefined;
   /**
-   * Requests the carrier's healthcare handling program, where the carrier offers one. The rate returned keeps the carrier's
+   * Requests the carrier's healthcare handling program, where the carrier offers one. The rate returned keeps the carrier's regular service level token.
    *
    * @remarks
-   * regular service level token.
    *
    * **Carrier-Specific Constraints:**
    * | Carrier | Constraints |
@@ -289,14 +274,11 @@ export type ShipmentExtra = {
    */
   healthcareHandling?: HealthcareHandling | undefined;
   /**
-   * To add 3rd party insurance powered by [XCover](https://docs.goshippo.com/docs/shipments/shippinginsurance/),
+   * To add 3rd party insurance powered by [XCover](https://docs.goshippo.com/docs/shipments/shippinginsurance/), specify `amount`, `content`, and `currency`. Alternatively, you can choose carrier provided insurance by additionally specifying `provider` (UPS, FedEx and OnTrac only).
    *
    * @remarks
-   * specify `amount`, `content`, and `currency`. Alternatively, you can choose carrier provided insurance
-   * by additionally specifying `provider` (UPS, FedEx and OnTrac only).
    *
-   * If you do not want to add insurance
-   * to your shipment, do not set these parameters.
+   * If you do not want to add insurance to your shipment, do not set these parameters.
    */
   insurance?: Insurance | undefined;
   /**
@@ -404,10 +386,7 @@ export type ShipmentExtra = {
   salespersonNumber?: UPSReferenceFields | undefined;
   serialNumber?: UPSReferenceFields | undefined;
   /**
-   * Request standard or adult signature confirmation. You can alternatively request Certified Mail (USPS only)
-   *
-   * @remarks
-   * or Indirect signature (FedEx only) or Carrier Confirmation (Deutsche Post only).
+   * Request standard or adult signature confirmation. You can alternatively request Certified Mail (USPS only) or Indirect signature (FedEx only) or Carrier Confirmation (Deutsche Post only).
    */
   signatureConfirmation?: SignatureConfirmation | undefined;
   storeNumber?: UPSReferenceFields | undefined;
@@ -431,7 +410,7 @@ export type ShipmentExtra = {
 /** @internal */
 export const AncillaryEndorsement$inboundSchema: z.ZodMiniEnum<
   typeof AncillaryEndorsement
-> = z.enum(AncillaryEndorsement);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(AncillaryEndorsement));
 /** @internal */
 export const AncillaryEndorsement$outboundSchema: z.ZodMiniEnum<
   typeof AncillaryEndorsement
@@ -440,7 +419,7 @@ export const AncillaryEndorsement$outboundSchema: z.ZodMiniEnum<
 /** @internal */
 export const DangerousGoodsCode$inboundSchema: z.ZodMiniEnum<
   typeof DangerousGoodsCode
-> = z.enum(DangerousGoodsCode);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(DangerousGoodsCode));
 /** @internal */
 export const DangerousGoodsCode$outboundSchema: z.ZodMiniEnum<
   typeof DangerousGoodsCode
@@ -449,7 +428,7 @@ export const DangerousGoodsCode$outboundSchema: z.ZodMiniEnum<
 /** @internal */
 export const PreferredDeliveryTimeframe$inboundSchema: z.ZodMiniEnum<
   typeof PreferredDeliveryTimeframe
-> = z.enum(PreferredDeliveryTimeframe);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(PreferredDeliveryTimeframe));
 /** @internal */
 export const PreferredDeliveryTimeframe$outboundSchema: z.ZodMiniEnum<
   typeof PreferredDeliveryTimeframe
@@ -459,10 +438,12 @@ export const PreferredDeliveryTimeframe$outboundSchema: z.ZodMiniEnum<
 export const ReturnServiceType$inboundSchema: z.ZodMiniType<
   ReturnServiceType,
   unknown
-> = z.union([
-  ShipmentExtraReturnServiceTypeUPSEnum$inboundSchema,
-  ShipmentExtraReturnServiceTypeLasershipEnum$inboundSchema,
-]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([
+    ShipmentExtraReturnServiceTypeUPSEnum$inboundSchema,
+    ShipmentExtraReturnServiceTypeLasershipEnum$inboundSchema,
+  ])
+);
 /** @internal */
 export type ReturnServiceType$Outbound = string | string;
 
@@ -470,10 +451,12 @@ export type ReturnServiceType$Outbound = string | string;
 export const ReturnServiceType$outboundSchema: z.ZodMiniType<
   ReturnServiceType$Outbound,
   ReturnServiceType
-> = z.union([
-  ShipmentExtraReturnServiceTypeUPSEnum$outboundSchema,
-  ShipmentExtraReturnServiceTypeLasershipEnum$outboundSchema,
-]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([
+    ShipmentExtraReturnServiceTypeUPSEnum$outboundSchema,
+    ShipmentExtraReturnServiceTypeLasershipEnum$outboundSchema,
+  ])
+);
 
 export function returnServiceTypeToJSON(
   returnServiceType: ReturnServiceType,
@@ -495,7 +478,7 @@ export function returnServiceTypeFromJSON(
 /** @internal */
 export const SignatureConfirmation$inboundSchema: z.ZodMiniEnum<
   typeof SignatureConfirmation
-> = z.enum(SignatureConfirmation);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(SignatureConfirmation));
 /** @internal */
 export const SignatureConfirmation$outboundSchema: z.ZodMiniEnum<
   typeof SignatureConfirmation
@@ -505,129 +488,133 @@ export const SignatureConfirmation$outboundSchema: z.ZodMiniEnum<
 export const ShipmentExtra$inboundSchema: z.ZodMiniType<
   ShipmentExtra,
   unknown
-> = z.pipe(
-  z.object({
-    accounts_receivable_customer_account: z.optional(
-      UPSReferenceFields$inboundSchema,
-    ),
-    alcohol: z.optional(Alcohol$inboundSchema),
-    ancillary_endorsement: z.optional(AncillaryEndorsement$inboundSchema),
-    appropriation_number: z.optional(UPSReferenceFields$inboundSchema),
-    authority_to_leave: z.optional(z.boolean()),
-    bill_of_lading_number: z.optional(UPSReferenceFields$inboundSchema),
-    billing: z.optional(Billing$inboundSchema),
-    bypass_address_validation: z.optional(z.boolean()),
-    carbon_neutral: z.optional(z.boolean()),
-    carrier_hub_id: z.optional(z.string()),
-    carrier_hub_travel_time: z.optional(z.int()),
-    COD: z.optional(Cod$inboundSchema),
-    cod_number: z.optional(UPSReferenceFields$inboundSchema),
-    container_type: z.optional(z.string()),
-    critical_pull_time: z.optional(z.string()),
-    customer_branch: z.optional(z.string()),
-    customer_reference: z.optional(CustomerReference$inboundSchema),
-    dangerous_goods: z.optional(DangerousGoodsObject$inboundSchema),
-    dangerous_goods_code: z.optional(DangerousGoodsCode$inboundSchema),
-    dealer_order_number: z.optional(UPSReferenceFields$inboundSchema),
-    delivery_instructions: z.optional(z.string()),
-    dept_number: z.optional(DepartmentNumber$inboundSchema),
-    dry_ice: z.optional(DryIce$inboundSchema),
-    fda_product_code: z.optional(UPSReferenceFields$inboundSchema),
-    fulfillment_center: z.optional(z.string()),
-    healthcare_handling: z.optional(HealthcareHandling$inboundSchema),
-    insurance: z.optional(Insurance$inboundSchema),
-    invoice_number: z.optional(InvoiceNumber$inboundSchema),
-    is_return: z.optional(z.boolean()),
-    lasership_attrs: z.optional(
-      z.array(ShipmentExtraLasershipAttributesEnum$inboundSchema),
-    ),
-    lasership_declared_value: z.optional(z.string()),
-    manifest_number: z.optional(UPSReferenceFields$inboundSchema),
-    model_number: z.optional(UPSReferenceFields$inboundSchema),
-    part_number: z.optional(UPSReferenceFields$inboundSchema),
-    po_number: z.optional(PoNumber$inboundSchema),
-    preferred_delivery_timeframe: z.optional(
-      PreferredDeliveryTimeframe$inboundSchema,
-    ),
-    premium: z.optional(z.boolean()),
-    production_code: z.optional(UPSReferenceFields$inboundSchema),
-    purchase_request_number: z.optional(UPSReferenceFields$inboundSchema),
-    qr_code_requested: z.optional(z.boolean()),
-    reference_1: z.optional(z.string()),
-    reference_2: z.optional(z.string()),
-    reference_3: z.optional(z.string()),
-    reference_4: z.optional(z.string()),
-    request_retail_rates: z.optional(z.boolean()),
-    return_service_type: z.optional(
-      z.union([
-        ShipmentExtraReturnServiceTypeUPSEnum$inboundSchema,
-        ShipmentExtraReturnServiceTypeLasershipEnum$inboundSchema,
-      ]),
-    ),
-    rma_number: z.optional(RmaNumber$inboundSchema),
-    saturday_delivery: z.optional(z.boolean()),
-    salesperson_number: z.optional(UPSReferenceFields$inboundSchema),
-    serial_number: z.optional(UPSReferenceFields$inboundSchema),
-    signature_confirmation: z.optional(SignatureConfirmation$inboundSchema),
-    store_number: z.optional(UPSReferenceFields$inboundSchema),
-    transaction_reference_number: z.optional(UPSReferenceFields$inboundSchema),
-    usmca_eligible: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "accounts_receivable_customer_account":
-        "accountsReceivableCustomerAccount",
-      "ancillary_endorsement": "ancillaryEndorsement",
-      "appropriation_number": "appropriationNumber",
-      "authority_to_leave": "authorityToLeave",
-      "bill_of_lading_number": "billOfLadingNumber",
-      "bypass_address_validation": "bypassAddressValidation",
-      "carbon_neutral": "carbonNeutral",
-      "carrier_hub_id": "carrierHubId",
-      "carrier_hub_travel_time": "carrierHubTravelTime",
-      "COD": "cod",
-      "cod_number": "codNumber",
-      "container_type": "containerType",
-      "critical_pull_time": "criticalPullTime",
-      "customer_branch": "customerBranch",
-      "customer_reference": "customerReference",
-      "dangerous_goods": "dangerousGoods",
-      "dangerous_goods_code": "dangerousGoodsCode",
-      "dealer_order_number": "dealerOrderNumber",
-      "delivery_instructions": "deliveryInstructions",
-      "dept_number": "deptNumber",
-      "dry_ice": "dryIce",
-      "fda_product_code": "fdaProductCode",
-      "fulfillment_center": "fulfillmentCenter",
-      "healthcare_handling": "healthcareHandling",
-      "invoice_number": "invoiceNumber",
-      "is_return": "isReturn",
-      "lasership_attrs": "lasershipAttrs",
-      "lasership_declared_value": "lasershipDeclaredValue",
-      "manifest_number": "manifestNumber",
-      "model_number": "modelNumber",
-      "part_number": "partNumber",
-      "po_number": "poNumber",
-      "preferred_delivery_timeframe": "preferredDeliveryTimeframe",
-      "production_code": "productionCode",
-      "purchase_request_number": "purchaseRequestNumber",
-      "qr_code_requested": "qrCodeRequested",
-      "reference_1": "reference1",
-      "reference_2": "reference2",
-      "reference_3": "reference3",
-      "reference_4": "reference4",
-      "request_retail_rates": "requestRetailRates",
-      "return_service_type": "returnServiceType",
-      "rma_number": "rmaNumber",
-      "saturday_delivery": "saturdayDelivery",
-      "salesperson_number": "salespersonNumber",
-      "serial_number": "serialNumber",
-      "signature_confirmation": "signatureConfirmation",
-      "store_number": "storeNumber",
-      "transaction_reference_number": "transactionReferenceNumber",
-      "usmca_eligible": "usmcaEligible",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      accounts_receivable_customer_account: z.optional(
+        UPSReferenceFields$inboundSchema,
+      ),
+      alcohol: z.optional(Alcohol$inboundSchema),
+      ancillary_endorsement: z.optional(AncillaryEndorsement$inboundSchema),
+      appropriation_number: z.optional(UPSReferenceFields$inboundSchema),
+      authority_to_leave: z.optional(z.boolean()),
+      bill_of_lading_number: z.optional(UPSReferenceFields$inboundSchema),
+      billing: z.optional(Billing$inboundSchema),
+      bypass_address_validation: z.optional(z.boolean()),
+      carbon_neutral: z.optional(z.boolean()),
+      carrier_hub_id: z.optional(z.string()),
+      carrier_hub_travel_time: z.optional(z.int()),
+      COD: z.optional(Cod$inboundSchema),
+      cod_number: z.optional(UPSReferenceFields$inboundSchema),
+      container_type: z.optional(z.string()),
+      critical_pull_time: z.optional(z.string()),
+      customer_branch: z.optional(z.string()),
+      customer_reference: z.optional(CustomerReference$inboundSchema),
+      dangerous_goods: z.optional(DangerousGoodsObject$inboundSchema),
+      dangerous_goods_code: z.optional(DangerousGoodsCode$inboundSchema),
+      dealer_order_number: z.optional(UPSReferenceFields$inboundSchema),
+      delivery_instructions: z.optional(z.string()),
+      dept_number: z.optional(DepartmentNumber$inboundSchema),
+      dry_ice: z.optional(DryIce$inboundSchema),
+      fda_product_code: z.optional(UPSReferenceFields$inboundSchema),
+      fulfillment_center: z.optional(z.string()),
+      healthcare_handling: z.optional(HealthcareHandling$inboundSchema),
+      insurance: z.optional(Insurance$inboundSchema),
+      invoice_number: z.optional(InvoiceNumber$inboundSchema),
+      is_return: z.optional(z.boolean()),
+      lasership_attrs: z.optional(
+        z.array(ShipmentExtraLasershipAttributesEnum$inboundSchema),
+      ),
+      lasership_declared_value: z.optional(z.string()),
+      manifest_number: z.optional(UPSReferenceFields$inboundSchema),
+      model_number: z.optional(UPSReferenceFields$inboundSchema),
+      part_number: z.optional(UPSReferenceFields$inboundSchema),
+      po_number: z.optional(PoNumber$inboundSchema),
+      preferred_delivery_timeframe: z.optional(
+        PreferredDeliveryTimeframe$inboundSchema,
+      ),
+      premium: z.optional(z.boolean()),
+      production_code: z.optional(UPSReferenceFields$inboundSchema),
+      purchase_request_number: z.optional(UPSReferenceFields$inboundSchema),
+      qr_code_requested: z.optional(z.boolean()),
+      reference_1: z.optional(z.string()),
+      reference_2: z.optional(z.string()),
+      reference_3: z.optional(z.string()),
+      reference_4: z.optional(z.string()),
+      request_retail_rates: z.optional(z.boolean()),
+      return_service_type: z.optional(
+        z.union([
+          ShipmentExtraReturnServiceTypeUPSEnum$inboundSchema,
+          ShipmentExtraReturnServiceTypeLasershipEnum$inboundSchema,
+        ]),
+      ),
+      rma_number: z.optional(RmaNumber$inboundSchema),
+      saturday_delivery: z.optional(z.boolean()),
+      salesperson_number: z.optional(UPSReferenceFields$inboundSchema),
+      serial_number: z.optional(UPSReferenceFields$inboundSchema),
+      signature_confirmation: z.optional(SignatureConfirmation$inboundSchema),
+      store_number: z.optional(UPSReferenceFields$inboundSchema),
+      transaction_reference_number: z.optional(
+        UPSReferenceFields$inboundSchema,
+      ),
+      usmca_eligible: z.optional(z.boolean()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "accounts_receivable_customer_account":
+          "accountsReceivableCustomerAccount",
+        "ancillary_endorsement": "ancillaryEndorsement",
+        "appropriation_number": "appropriationNumber",
+        "authority_to_leave": "authorityToLeave",
+        "bill_of_lading_number": "billOfLadingNumber",
+        "bypass_address_validation": "bypassAddressValidation",
+        "carbon_neutral": "carbonNeutral",
+        "carrier_hub_id": "carrierHubId",
+        "carrier_hub_travel_time": "carrierHubTravelTime",
+        "COD": "cod",
+        "cod_number": "codNumber",
+        "container_type": "containerType",
+        "critical_pull_time": "criticalPullTime",
+        "customer_branch": "customerBranch",
+        "customer_reference": "customerReference",
+        "dangerous_goods": "dangerousGoods",
+        "dangerous_goods_code": "dangerousGoodsCode",
+        "dealer_order_number": "dealerOrderNumber",
+        "delivery_instructions": "deliveryInstructions",
+        "dept_number": "deptNumber",
+        "dry_ice": "dryIce",
+        "fda_product_code": "fdaProductCode",
+        "fulfillment_center": "fulfillmentCenter",
+        "healthcare_handling": "healthcareHandling",
+        "invoice_number": "invoiceNumber",
+        "is_return": "isReturn",
+        "lasership_attrs": "lasershipAttrs",
+        "lasership_declared_value": "lasershipDeclaredValue",
+        "manifest_number": "manifestNumber",
+        "model_number": "modelNumber",
+        "part_number": "partNumber",
+        "po_number": "poNumber",
+        "preferred_delivery_timeframe": "preferredDeliveryTimeframe",
+        "production_code": "productionCode",
+        "purchase_request_number": "purchaseRequestNumber",
+        "qr_code_requested": "qrCodeRequested",
+        "reference_1": "reference1",
+        "reference_2": "reference2",
+        "reference_3": "reference3",
+        "reference_4": "reference4",
+        "request_retail_rates": "requestRetailRates",
+        "return_service_type": "returnServiceType",
+        "rma_number": "rmaNumber",
+        "saturday_delivery": "saturdayDelivery",
+        "salesperson_number": "salespersonNumber",
+        "serial_number": "serialNumber",
+        "signature_confirmation": "signatureConfirmation",
+        "store_number": "storeNumber",
+        "transaction_reference_number": "transactionReferenceNumber",
+        "usmca_eligible": "usmcaEligible",
+      });
+    }),
+  )
 );
 /** @internal */
 export type ShipmentExtra$Outbound = {
@@ -693,128 +680,131 @@ export type ShipmentExtra$Outbound = {
 export const ShipmentExtra$outboundSchema: z.ZodMiniType<
   ShipmentExtra$Outbound,
   ShipmentExtra
-> = z.pipe(
-  z.object({
-    accountsReceivableCustomerAccount: z.optional(
-      UPSReferenceFields$outboundSchema,
-    ),
-    alcohol: z.optional(Alcohol$outboundSchema),
-    ancillaryEndorsement: z.optional(AncillaryEndorsement$outboundSchema),
-    appropriationNumber: z.optional(UPSReferenceFields$outboundSchema),
-    authorityToLeave: z.optional(z.boolean()),
-    billOfLadingNumber: z.optional(UPSReferenceFields$outboundSchema),
-    billing: z.optional(Billing$outboundSchema),
-    bypassAddressValidation: z.optional(z.boolean()),
-    carbonNeutral: z.optional(z.boolean()),
-    carrierHubId: z.optional(z.string()),
-    carrierHubTravelTime: z.optional(z.int()),
-    cod: z.optional(Cod$outboundSchema),
-    codNumber: z.optional(UPSReferenceFields$outboundSchema),
-    containerType: z.optional(z.string()),
-    criticalPullTime: z.optional(z.string()),
-    customerBranch: z.optional(z.string()),
-    customerReference: z.optional(CustomerReference$outboundSchema),
-    dangerousGoods: z.optional(DangerousGoodsObject$outboundSchema),
-    dangerousGoodsCode: z.optional(DangerousGoodsCode$outboundSchema),
-    dealerOrderNumber: z.optional(UPSReferenceFields$outboundSchema),
-    deliveryInstructions: z.optional(z.string()),
-    deptNumber: z.optional(DepartmentNumber$outboundSchema),
-    dryIce: z.optional(DryIce$outboundSchema),
-    fdaProductCode: z.optional(UPSReferenceFields$outboundSchema),
-    fulfillmentCenter: z.optional(z.string()),
-    healthcareHandling: z.optional(HealthcareHandling$outboundSchema),
-    insurance: z.optional(Insurance$outboundSchema),
-    invoiceNumber: z.optional(InvoiceNumber$outboundSchema),
-    isReturn: z.optional(z.boolean()),
-    lasershipAttrs: z.optional(
-      z.array(ShipmentExtraLasershipAttributesEnum$outboundSchema),
-    ),
-    lasershipDeclaredValue: z.optional(z.string()),
-    manifestNumber: z.optional(UPSReferenceFields$outboundSchema),
-    modelNumber: z.optional(UPSReferenceFields$outboundSchema),
-    partNumber: z.optional(UPSReferenceFields$outboundSchema),
-    poNumber: z.optional(PoNumber$outboundSchema),
-    preferredDeliveryTimeframe: z.optional(
-      PreferredDeliveryTimeframe$outboundSchema,
-    ),
-    premium: z.optional(z.boolean()),
-    productionCode: z.optional(UPSReferenceFields$outboundSchema),
-    purchaseRequestNumber: z.optional(UPSReferenceFields$outboundSchema),
-    qrCodeRequested: z.optional(z.boolean()),
-    reference1: z.optional(z.string()),
-    reference2: z.optional(z.string()),
-    reference3: z.optional(z.string()),
-    reference4: z.optional(z.string()),
-    requestRetailRates: z.optional(z.boolean()),
-    returnServiceType: z.optional(
-      z.union([
-        ShipmentExtraReturnServiceTypeUPSEnum$outboundSchema,
-        ShipmentExtraReturnServiceTypeLasershipEnum$outboundSchema,
-      ]),
-    ),
-    rmaNumber: z.optional(RmaNumber$outboundSchema),
-    saturdayDelivery: z.optional(z.boolean()),
-    salespersonNumber: z.optional(UPSReferenceFields$outboundSchema),
-    serialNumber: z.optional(UPSReferenceFields$outboundSchema),
-    signatureConfirmation: z.optional(SignatureConfirmation$outboundSchema),
-    storeNumber: z.optional(UPSReferenceFields$outboundSchema),
-    transactionReferenceNumber: z.optional(UPSReferenceFields$outboundSchema),
-    usmcaEligible: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      accountsReceivableCustomerAccount: "accounts_receivable_customer_account",
-      ancillaryEndorsement: "ancillary_endorsement",
-      appropriationNumber: "appropriation_number",
-      authorityToLeave: "authority_to_leave",
-      billOfLadingNumber: "bill_of_lading_number",
-      bypassAddressValidation: "bypass_address_validation",
-      carbonNeutral: "carbon_neutral",
-      carrierHubId: "carrier_hub_id",
-      carrierHubTravelTime: "carrier_hub_travel_time",
-      cod: "COD",
-      codNumber: "cod_number",
-      containerType: "container_type",
-      criticalPullTime: "critical_pull_time",
-      customerBranch: "customer_branch",
-      customerReference: "customer_reference",
-      dangerousGoods: "dangerous_goods",
-      dangerousGoodsCode: "dangerous_goods_code",
-      dealerOrderNumber: "dealer_order_number",
-      deliveryInstructions: "delivery_instructions",
-      deptNumber: "dept_number",
-      dryIce: "dry_ice",
-      fdaProductCode: "fda_product_code",
-      fulfillmentCenter: "fulfillment_center",
-      healthcareHandling: "healthcare_handling",
-      invoiceNumber: "invoice_number",
-      isReturn: "is_return",
-      lasershipAttrs: "lasership_attrs",
-      lasershipDeclaredValue: "lasership_declared_value",
-      manifestNumber: "manifest_number",
-      modelNumber: "model_number",
-      partNumber: "part_number",
-      poNumber: "po_number",
-      preferredDeliveryTimeframe: "preferred_delivery_timeframe",
-      productionCode: "production_code",
-      purchaseRequestNumber: "purchase_request_number",
-      qrCodeRequested: "qr_code_requested",
-      reference1: "reference_1",
-      reference2: "reference_2",
-      reference3: "reference_3",
-      reference4: "reference_4",
-      requestRetailRates: "request_retail_rates",
-      returnServiceType: "return_service_type",
-      rmaNumber: "rma_number",
-      saturdayDelivery: "saturday_delivery",
-      salespersonNumber: "salesperson_number",
-      serialNumber: "serial_number",
-      signatureConfirmation: "signature_confirmation",
-      storeNumber: "store_number",
-      transactionReferenceNumber: "transaction_reference_number",
-      usmcaEligible: "usmca_eligible",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      accountsReceivableCustomerAccount: z.optional(
+        UPSReferenceFields$outboundSchema,
+      ),
+      alcohol: z.optional(Alcohol$outboundSchema),
+      ancillaryEndorsement: z.optional(AncillaryEndorsement$outboundSchema),
+      appropriationNumber: z.optional(UPSReferenceFields$outboundSchema),
+      authorityToLeave: z.optional(z.boolean()),
+      billOfLadingNumber: z.optional(UPSReferenceFields$outboundSchema),
+      billing: z.optional(Billing$outboundSchema),
+      bypassAddressValidation: z.optional(z.boolean()),
+      carbonNeutral: z.optional(z.boolean()),
+      carrierHubId: z.optional(z.string()),
+      carrierHubTravelTime: z.optional(z.int()),
+      cod: z.optional(Cod$outboundSchema),
+      codNumber: z.optional(UPSReferenceFields$outboundSchema),
+      containerType: z.optional(z.string()),
+      criticalPullTime: z.optional(z.string()),
+      customerBranch: z.optional(z.string()),
+      customerReference: z.optional(CustomerReference$outboundSchema),
+      dangerousGoods: z.optional(DangerousGoodsObject$outboundSchema),
+      dangerousGoodsCode: z.optional(DangerousGoodsCode$outboundSchema),
+      dealerOrderNumber: z.optional(UPSReferenceFields$outboundSchema),
+      deliveryInstructions: z.optional(z.string()),
+      deptNumber: z.optional(DepartmentNumber$outboundSchema),
+      dryIce: z.optional(DryIce$outboundSchema),
+      fdaProductCode: z.optional(UPSReferenceFields$outboundSchema),
+      fulfillmentCenter: z.optional(z.string()),
+      healthcareHandling: z.optional(HealthcareHandling$outboundSchema),
+      insurance: z.optional(Insurance$outboundSchema),
+      invoiceNumber: z.optional(InvoiceNumber$outboundSchema),
+      isReturn: z.optional(z.boolean()),
+      lasershipAttrs: z.optional(
+        z.array(ShipmentExtraLasershipAttributesEnum$outboundSchema),
+      ),
+      lasershipDeclaredValue: z.optional(z.string()),
+      manifestNumber: z.optional(UPSReferenceFields$outboundSchema),
+      modelNumber: z.optional(UPSReferenceFields$outboundSchema),
+      partNumber: z.optional(UPSReferenceFields$outboundSchema),
+      poNumber: z.optional(PoNumber$outboundSchema),
+      preferredDeliveryTimeframe: z.optional(
+        PreferredDeliveryTimeframe$outboundSchema,
+      ),
+      premium: z.optional(z.boolean()),
+      productionCode: z.optional(UPSReferenceFields$outboundSchema),
+      purchaseRequestNumber: z.optional(UPSReferenceFields$outboundSchema),
+      qrCodeRequested: z.optional(z.boolean()),
+      reference1: z.optional(z.string()),
+      reference2: z.optional(z.string()),
+      reference3: z.optional(z.string()),
+      reference4: z.optional(z.string()),
+      requestRetailRates: z.optional(z.boolean()),
+      returnServiceType: z.optional(
+        z.union([
+          ShipmentExtraReturnServiceTypeUPSEnum$outboundSchema,
+          ShipmentExtraReturnServiceTypeLasershipEnum$outboundSchema,
+        ]),
+      ),
+      rmaNumber: z.optional(RmaNumber$outboundSchema),
+      saturdayDelivery: z.optional(z.boolean()),
+      salespersonNumber: z.optional(UPSReferenceFields$outboundSchema),
+      serialNumber: z.optional(UPSReferenceFields$outboundSchema),
+      signatureConfirmation: z.optional(SignatureConfirmation$outboundSchema),
+      storeNumber: z.optional(UPSReferenceFields$outboundSchema),
+      transactionReferenceNumber: z.optional(UPSReferenceFields$outboundSchema),
+      usmcaEligible: z.optional(z.boolean()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        accountsReceivableCustomerAccount:
+          "accounts_receivable_customer_account",
+        ancillaryEndorsement: "ancillary_endorsement",
+        appropriationNumber: "appropriation_number",
+        authorityToLeave: "authority_to_leave",
+        billOfLadingNumber: "bill_of_lading_number",
+        bypassAddressValidation: "bypass_address_validation",
+        carbonNeutral: "carbon_neutral",
+        carrierHubId: "carrier_hub_id",
+        carrierHubTravelTime: "carrier_hub_travel_time",
+        cod: "COD",
+        codNumber: "cod_number",
+        containerType: "container_type",
+        criticalPullTime: "critical_pull_time",
+        customerBranch: "customer_branch",
+        customerReference: "customer_reference",
+        dangerousGoods: "dangerous_goods",
+        dangerousGoodsCode: "dangerous_goods_code",
+        dealerOrderNumber: "dealer_order_number",
+        deliveryInstructions: "delivery_instructions",
+        deptNumber: "dept_number",
+        dryIce: "dry_ice",
+        fdaProductCode: "fda_product_code",
+        fulfillmentCenter: "fulfillment_center",
+        healthcareHandling: "healthcare_handling",
+        invoiceNumber: "invoice_number",
+        isReturn: "is_return",
+        lasershipAttrs: "lasership_attrs",
+        lasershipDeclaredValue: "lasership_declared_value",
+        manifestNumber: "manifest_number",
+        modelNumber: "model_number",
+        partNumber: "part_number",
+        poNumber: "po_number",
+        preferredDeliveryTimeframe: "preferred_delivery_timeframe",
+        productionCode: "production_code",
+        purchaseRequestNumber: "purchase_request_number",
+        qrCodeRequested: "qr_code_requested",
+        reference1: "reference_1",
+        reference2: "reference_2",
+        reference3: "reference_3",
+        reference4: "reference_4",
+        requestRetailRates: "request_retail_rates",
+        returnServiceType: "return_service_type",
+        rmaNumber: "rma_number",
+        saturdayDelivery: "saturday_delivery",
+        salespersonNumber: "salesperson_number",
+        serialNumber: "serial_number",
+        signatureConfirmation: "signature_confirmation",
+        storeNumber: "store_number",
+        transactionReferenceNumber: "transaction_reference_number",
+        usmcaEligible: "usmca_eligible",
+      });
+    }),
+  )
 );
 
 export function shipmentExtraToJSON(shipmentExtra: ShipmentExtra): string {

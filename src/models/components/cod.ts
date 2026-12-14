@@ -4,17 +4,16 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 /**
- * Secured funds include money orders, certified cheques and others (see
+ * Secured funds include money orders, certified cheques and others (see [UPS](https://www.ups.com/content/us/en/shipping/time/service/value_added/cod.html) for details).
  *
  * @remarks
- * [UPS](https://www.ups.com/content/us/en/shipping/time/service/value_added/cod.html) for details).
- * If no payment_method inputted the value defaults to "ANY".)
+ * If no `payment_method` is provided, the value defaults to "ANY".
  */
 export const PaymentMethod = {
   SecuredFunds: "SECURED_FUNDS",
@@ -22,11 +21,10 @@ export const PaymentMethod = {
   Any: "ANY",
 } as const;
 /**
- * Secured funds include money orders, certified cheques and others (see
+ * Secured funds include money orders, certified cheques and others (see [UPS](https://www.ups.com/content/us/en/shipping/time/service/value_added/cod.html) for details).
  *
  * @remarks
- * [UPS](https://www.ups.com/content/us/en/shipping/time/service/value_added/cod.html) for details).
- * If no payment_method inputted the value defaults to "ANY".)
+ * If no `payment_method` is provided, the value defaults to "ANY".
  */
 export type PaymentMethod = ClosedEnum<typeof PaymentMethod>;
 
@@ -43,35 +41,37 @@ export type Cod = {
    */
   currency?: string | undefined;
   /**
-   * Secured funds include money orders, certified cheques and others (see
+   * Secured funds include money orders, certified cheques and others (see [UPS](https://www.ups.com/content/us/en/shipping/time/service/value_added/cod.html) for details).
    *
    * @remarks
-   * [UPS](https://www.ups.com/content/us/en/shipping/time/service/value_added/cod.html) for details).
-   * If no payment_method inputted the value defaults to "ANY".)
+   * If no `payment_method` is provided, the value defaults to "ANY".
    */
   paymentMethod?: PaymentMethod | undefined;
 };
 
 /** @internal */
 export const PaymentMethod$inboundSchema: z.ZodMiniEnum<typeof PaymentMethod> =
-  z.enum(PaymentMethod);
+  /* @__PURE__ */ lazySchema$(() => z.enum(PaymentMethod));
 /** @internal */
 export const PaymentMethod$outboundSchema: z.ZodMiniEnum<typeof PaymentMethod> =
   PaymentMethod$inboundSchema;
 
 /** @internal */
-export const Cod$inboundSchema: z.ZodMiniType<Cod, unknown> = z.pipe(
-  z.object({
-    amount: z.optional(z.string()),
-    currency: z.optional(z.string()),
-    payment_method: z.optional(PaymentMethod$inboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "payment_method": "paymentMethod",
-    });
-  }),
-);
+export const Cod$inboundSchema: z.ZodMiniType<Cod, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        amount: z.optional(z.string()),
+        currency: z.optional(z.string()),
+        payment_method: z.optional(PaymentMethod$inboundSchema),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "payment_method": "paymentMethod",
+        });
+      }),
+    )
+  );
 /** @internal */
 export type Cod$Outbound = {
   amount?: string | undefined;
@@ -80,18 +80,21 @@ export type Cod$Outbound = {
 };
 
 /** @internal */
-export const Cod$outboundSchema: z.ZodMiniType<Cod$Outbound, Cod> = z.pipe(
-  z.object({
-    amount: z.optional(z.string()),
-    currency: z.optional(z.string()),
-    paymentMethod: z.optional(PaymentMethod$outboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      paymentMethod: "payment_method",
-    });
-  }),
-);
+export const Cod$outboundSchema: z.ZodMiniType<Cod$Outbound, Cod> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        amount: z.optional(z.string()),
+        currency: z.optional(z.string()),
+        paymentMethod: z.optional(PaymentMethod$outboundSchema),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          paymentMethod: "payment_method",
+        });
+      }),
+    )
+  );
 
 export function codToJSON(cod: Cod): string {
   return JSON.stringify(Cod$outboundSchema.parse(cod));

@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   AddressCreateRequest,
   AddressCreateRequest$Outbound,
@@ -25,10 +26,7 @@ export type ManifestCreateRequest = {
    */
   shipmentDate: string;
   /**
-   * IDs transactions to use. If you set this to null or not send this parameter,
-   *
-   * @remarks
-   * Shippo will automatically assign all applicable transactions.
+   * IDs of the transactions to use. If you set this to null or don't send this parameter, Shippo will automatically assign all applicable transactions.
    */
   transactions?: Array<string> | undefined;
   addressFrom: AddressCreateRequest | string;
@@ -44,7 +42,9 @@ export type ManifestCreateRequestAddressFrom$Outbound =
 export const ManifestCreateRequestAddressFrom$outboundSchema: z.ZodMiniType<
   ManifestCreateRequestAddressFrom$Outbound,
   ManifestCreateRequestAddressFrom
-> = z.union([AddressCreateRequest$outboundSchema, z.string()]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([AddressCreateRequest$outboundSchema, z.string()])
+);
 
 export function manifestCreateRequestAddressFromToJSON(
   manifestCreateRequestAddressFrom: ManifestCreateRequestAddressFrom,
@@ -69,21 +69,23 @@ export type ManifestCreateRequest$Outbound = {
 export const ManifestCreateRequest$outboundSchema: z.ZodMiniType<
   ManifestCreateRequest$Outbound,
   ManifestCreateRequest
-> = z.pipe(
-  z.object({
-    carrierAccount: z.string(),
-    shipmentDate: z.string(),
-    transactions: z.optional(z.array(z.string())),
-    addressFrom: z.union([AddressCreateRequest$outboundSchema, z.string()]),
-    async: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      carrierAccount: "carrier_account",
-      shipmentDate: "shipment_date",
-      addressFrom: "address_from",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      carrierAccount: z.string(),
+      shipmentDate: z.string(),
+      transactions: z.optional(z.array(z.string())),
+      addressFrom: z.union([AddressCreateRequest$outboundSchema, z.string()]),
+      async: z.optional(z.boolean()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        carrierAccount: "carrier_account",
+        shipmentDate: "shipment_date",
+        addressFrom: "address_from",
+      });
+    }),
+  )
 );
 
 export function manifestCreateRequestToJSON(

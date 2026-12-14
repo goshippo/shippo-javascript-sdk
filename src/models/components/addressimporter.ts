@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 /**
  * Object that represents the address of the importer
@@ -48,9 +49,7 @@ export type AddressImporter = {
    *
    * @remarks
    *
-   * State/Province values are required for shipments from/to the US, AU, and CA. UPS requires province for some
-   * countries (i.e Ireland). To receive more accurate quotes, passing this field is recommended. Most carriers
-   * only accept two or three character state abbreviations.
+   * State/Province values are required for shipments from/to the US, AU, and CA. UPS requires province for some countries (i.e. Ireland). To receive more accurate quotes, passing this field is recommended. Most carriers only accept two or three character state abbreviations.
    */
   state?: string | undefined;
   /**
@@ -58,18 +57,14 @@ export type AddressImporter = {
    */
   zip?: string | undefined;
   /**
-   * Example: `US` or `DE`. All accepted values can be found on the
+   * Example: `US` or `DE`. All accepted values can be found on the [Official ISO Website](http://www.iso.org/).
    *
    * @remarks
-   * [Official ISO Website](http://www.iso.org/).
    * Sending a country is always required.
    */
   country?: string | undefined;
   /**
-   * Addresses containing a phone number allow carriers to call the recipient when delivering the Parcel. This
-   *
-   * @remarks
-   * increases the probability of delivery and helps to avoid accessorial charges after a Parcel has been shipped.
+   * Addresses containing a phone number allow carriers to call the recipient when delivering the Parcel. This increases the probability of delivery and helps to avoid accessorial charges after a Parcel has been shipped.
    */
   phone?: string | undefined;
   /**
@@ -103,28 +98,30 @@ export type AddressImporter$Outbound = {
 export const AddressImporter$outboundSchema: z.ZodMiniType<
   AddressImporter$Outbound,
   AddressImporter
-> = z.pipe(
-  z.object({
-    name: z.optional(z.string()),
-    company: z.optional(z.string()),
-    street1: z.optional(z.string()),
-    street2: z.optional(z.string()),
-    street3: z.optional(z.string()),
-    streetNo: z.optional(z.string()),
-    city: z.optional(z.string()),
-    state: z.optional(z.string()),
-    zip: z.optional(z.string()),
-    country: z.optional(z.string()),
-    phone: z.optional(z.string()),
-    email: z.optional(z.string()),
-    isResidential: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      streetNo: "street_no",
-      isResidential: "is_residential",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      name: z.optional(z.string()),
+      company: z.optional(z.string()),
+      street1: z.optional(z.string()),
+      street2: z.optional(z.string()),
+      street3: z.optional(z.string()),
+      streetNo: z.optional(z.string()),
+      city: z.optional(z.string()),
+      state: z.optional(z.string()),
+      zip: z.optional(z.string()),
+      country: z.optional(z.string()),
+      phone: z.optional(z.string()),
+      email: z.optional(z.string()),
+      isResidential: z.optional(z.boolean()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        streetNo: "street_no",
+        isResidential: "is_residential",
+      });
+    }),
+  )
 );
 
 export function addressImporterToJSON(

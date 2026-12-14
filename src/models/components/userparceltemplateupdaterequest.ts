@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   DistanceUnitEnum,
   DistanceUnitEnum$outboundSchema,
@@ -59,22 +60,24 @@ export type UserParcelTemplateUpdateRequest$Outbound = {
 export const UserParcelTemplateUpdateRequest$outboundSchema: z.ZodMiniType<
   UserParcelTemplateUpdateRequest$Outbound,
   UserParcelTemplateUpdateRequest
-> = z.pipe(
-  z.object({
-    distanceUnit: DistanceUnitEnum$outboundSchema,
-    height: z.string(),
-    length: z.string(),
-    name: z.string(),
-    weight: z.optional(z.string()),
-    weightUnit: z.optional(WeightUnitEnum$outboundSchema),
-    width: z.string(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      distanceUnit: "distance_unit",
-      weightUnit: "weight_unit",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      distanceUnit: DistanceUnitEnum$outboundSchema,
+      height: z.string(),
+      length: z.string(),
+      name: z.string(),
+      weight: z.optional(z.string()),
+      weightUnit: z.optional(WeightUnitEnum$outboundSchema),
+      width: z.string(),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        distanceUnit: "distance_unit",
+        weightUnit: "weight_unit",
+      });
+    }),
+  )
 );
 
 export function userParcelTemplateUpdateRequestToJSON(

@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type CarrierAccountRoyalMailSfCreateRequestParameters = {
   royalMailSfAgreements: boolean;
@@ -19,15 +20,17 @@ export const CarrierAccountRoyalMailSfCreateRequestParameters$outboundSchema:
   z.ZodMiniType<
     CarrierAccountRoyalMailSfCreateRequestParameters$Outbound,
     CarrierAccountRoyalMailSfCreateRequestParameters
-  > = z.pipe(
-    z.object({
-      royalMailSfAgreements: z.boolean(),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        royalMailSfAgreements: "royal_mail_sf_agreements",
-      });
-    }),
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        royalMailSfAgreements: z.boolean(),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          royalMailSfAgreements: "royal_mail_sf_agreements",
+        });
+      }),
+    )
   );
 
 export function carrierAccountRoyalMailSfCreateRequestParametersToJSON(

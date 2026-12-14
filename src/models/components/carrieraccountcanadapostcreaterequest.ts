@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   CarrierAccountCanadaPostCreateParameters,
   CarrierAccountCanadaPostCreateParameters$Outbound,
@@ -25,10 +26,12 @@ export const CarrierAccountCanadaPostCreateRequest$outboundSchema:
   z.ZodMiniType<
     CarrierAccountCanadaPostCreateRequest$Outbound,
     CarrierAccountCanadaPostCreateRequest
-  > = z.object({
-    carrier: z.literal("canada_post"),
-    parameters: CarrierAccountCanadaPostCreateParameters$outboundSchema,
-  });
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      carrier: z.literal("canada_post"),
+      parameters: CarrierAccountCanadaPostCreateParameters$outboundSchema,
+    })
+  );
 
 export function carrierAccountCanadaPostCreateRequestToJSON(
   carrierAccountCanadaPostCreateRequest: CarrierAccountCanadaPostCreateRequest,

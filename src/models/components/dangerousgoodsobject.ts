@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -21,11 +21,7 @@ import {
 } from "./dangerousgoodslithiumbatteries.js";
 
 /**
- * Container for specifying the presence of dangerous materials. This is specific to USPS, and if any contents
- *
- * @remarks
- * are provided, only certain USPS service levels will be eligible. For more information, see our
- * [guide on hazardous or dangerous materials shipping](https://docs.goshippo.com/docs/shipments/hazmat/).
+ * Container for specifying the presence of dangerous materials. This is specific to USPS, and if any contents are provided, only certain USPS service levels will be eligible. For more information, see our [guide on hazardous or dangerous materials shipping](https://docs.goshippo.com/docs/shipments/hazmat/).
  */
 export type DangerousGoodsObject = {
   /**
@@ -46,20 +42,24 @@ export type DangerousGoodsObject = {
 export const DangerousGoodsObject$inboundSchema: z.ZodMiniType<
   DangerousGoodsObject,
   unknown
-> = z.pipe(
-  z.object({
-    contains: z.optional(z.boolean()),
-    biological_material: z.optional(
-      DangerousGoodsBiologicalMaterial$inboundSchema,
-    ),
-    lithium_batteries: z.optional(DangerousGoodsLithiumBatteries$inboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "biological_material": "biologicalMaterial",
-      "lithium_batteries": "lithiumBatteries",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      contains: z.optional(z.boolean()),
+      biological_material: z.optional(
+        DangerousGoodsBiologicalMaterial$inboundSchema,
+      ),
+      lithium_batteries: z.optional(
+        DangerousGoodsLithiumBatteries$inboundSchema,
+      ),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "biological_material": "biologicalMaterial",
+        "lithium_batteries": "lithiumBatteries",
+      });
+    }),
+  )
 );
 /** @internal */
 export type DangerousGoodsObject$Outbound = {
@@ -72,20 +72,24 @@ export type DangerousGoodsObject$Outbound = {
 export const DangerousGoodsObject$outboundSchema: z.ZodMiniType<
   DangerousGoodsObject$Outbound,
   DangerousGoodsObject
-> = z.pipe(
-  z.object({
-    contains: z.optional(z.boolean()),
-    biologicalMaterial: z.optional(
-      DangerousGoodsBiologicalMaterial$outboundSchema,
-    ),
-    lithiumBatteries: z.optional(DangerousGoodsLithiumBatteries$outboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      biologicalMaterial: "biological_material",
-      lithiumBatteries: "lithium_batteries",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      contains: z.optional(z.boolean()),
+      biologicalMaterial: z.optional(
+        DangerousGoodsBiologicalMaterial$outboundSchema,
+      ),
+      lithiumBatteries: z.optional(
+        DangerousGoodsLithiumBatteries$outboundSchema,
+      ),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        biologicalMaterial: "biological_material",
+        lithiumBatteries: "lithium_batteries",
+      });
+    }),
+  )
 );
 
 export function dangerousGoodsObjectToJSON(

@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   CarrierAccountUPSCreateRequestParameters,
   CarrierAccountUPSCreateRequestParameters$Outbound,
@@ -24,12 +25,14 @@ export type CarrierAccountUPSCreateRequest$Outbound = {
 export const CarrierAccountUPSCreateRequest$outboundSchema: z.ZodMiniType<
   CarrierAccountUPSCreateRequest$Outbound,
   CarrierAccountUPSCreateRequest
-> = z.object({
-  carrier: z.literal("ups"),
-  parameters: z.optional(
-    CarrierAccountUPSCreateRequestParameters$outboundSchema,
-  ),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    carrier: z.literal("ups"),
+    parameters: z.optional(
+      CarrierAccountUPSCreateRequestParameters$outboundSchema,
+    ),
+  })
+);
 
 export function carrierAccountUPSCreateRequestToJSON(
   carrierAccountUPSCreateRequest: CarrierAccountUPSCreateRequest,

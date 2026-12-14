@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -35,10 +35,7 @@ export type Manifest = {
    */
   shipmentDate: string;
   /**
-   * IDs transactions to use. If you set this to null or not send this parameter,
-   *
-   * @remarks
-   * Shippo will automatically assign all applicable transactions.
+   * IDs of the transactions to use. If you set this to null or don't send this parameter, Shippo will automatically assign all applicable transactions.
    */
   transactions?: Array<string> | undefined;
   /**
@@ -81,41 +78,44 @@ export type Manifest = {
 /** @internal */
 export const ManifestStatus$inboundSchema: z.ZodMiniEnum<
   typeof ManifestStatus
-> = z.enum(ManifestStatus);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(ManifestStatus));
 
 /** @internal */
-export const Manifest$inboundSchema: z.ZodMiniType<Manifest, unknown> = z.pipe(
-  z.object({
-    carrier_account: z.string(),
-    shipment_date: z.string(),
-    transactions: z.optional(z.array(z.string())),
-    address_from: z.string(),
-    documents: z.array(z.string()),
-    errors: z.optional(z.array(z.string())),
-    object_created: z.pipe(
-      z.iso.datetime({ offset: true }),
-      z.transform(v => new Date(v)),
-    ),
-    object_id: z.string(),
-    object_owner: z.string(),
-    object_updated: z.pipe(
-      z.iso.datetime({ offset: true }),
-      z.transform(v => new Date(v)),
-    ),
-    status: ManifestStatus$inboundSchema,
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "carrier_account": "carrierAccount",
-      "shipment_date": "shipmentDate",
-      "address_from": "addressFrom",
-      "object_created": "objectCreated",
-      "object_id": "objectId",
-      "object_owner": "objectOwner",
-      "object_updated": "objectUpdated",
-    });
-  }),
-);
+export const Manifest$inboundSchema: z.ZodMiniType<Manifest, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        carrier_account: z.string(),
+        shipment_date: z.string(),
+        transactions: z.optional(z.array(z.string())),
+        address_from: z.string(),
+        documents: z.array(z.string()),
+        errors: z.optional(z.array(z.string())),
+        object_created: z.pipe(
+          z.iso.datetime({ offset: true }),
+          z.transform(v => new Date(v)),
+        ),
+        object_id: z.string(),
+        object_owner: z.string(),
+        object_updated: z.pipe(
+          z.iso.datetime({ offset: true }),
+          z.transform(v => new Date(v)),
+        ),
+        status: ManifestStatus$inboundSchema,
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "carrier_account": "carrierAccount",
+          "shipment_date": "shipmentDate",
+          "address_from": "addressFrom",
+          "object_created": "objectCreated",
+          "object_id": "objectId",
+          "object_owner": "objectOwner",
+          "object_updated": "objectUpdated",
+        });
+      }),
+    )
+  );
 
 export function manifestFromJSON(
   jsonString: string,

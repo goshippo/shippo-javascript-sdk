@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   AddressCreateRequest,
   AddressCreateRequest$Outbound,
@@ -41,10 +42,7 @@ export type OrderCreateRequest = {
    */
   orderNumber?: string | undefined;
   /**
-   * Current state of the order. See the [orders tutorial](https://docs.goshippo.com/docs/orders/orders/)
-   *
-   * @remarks
-   * for the logic of how the status is handled.
+   * Current state of the order. See the [orders tutorial](https://docs.goshippo.com/docs/orders/orders/) for the logic of how the status is handled.
    */
   orderStatus?: OrderStatusEnum | undefined;
   /**
@@ -128,42 +126,44 @@ export type OrderCreateRequest$Outbound = {
 export const OrderCreateRequest$outboundSchema: z.ZodMiniType<
   OrderCreateRequest$Outbound,
   OrderCreateRequest
-> = z.pipe(
-  z.object({
-    currency: z.optional(z.string()),
-    notes: z.optional(z.string()),
-    orderNumber: z.optional(z.string()),
-    orderStatus: z.optional(OrderStatusEnum$outboundSchema),
-    placedAt: z.string(),
-    shippingCost: z.optional(z.string()),
-    shippingCostCurrency: z.optional(z.string()),
-    shippingMethod: z.optional(z.string()),
-    subtotalPrice: z.optional(z.string()),
-    totalPrice: z.optional(z.string()),
-    totalTax: z.optional(z.string()),
-    weight: z.optional(z.string()),
-    weightUnit: z.optional(WeightUnitEnum$outboundSchema),
-    fromAddress: z.optional(AddressCreateRequest$outboundSchema),
-    toAddress: AddressCreateRequest$outboundSchema,
-    lineItems: z.optional(z.array(LineItemBase$outboundSchema)),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      orderNumber: "order_number",
-      orderStatus: "order_status",
-      placedAt: "placed_at",
-      shippingCost: "shipping_cost",
-      shippingCostCurrency: "shipping_cost_currency",
-      shippingMethod: "shipping_method",
-      subtotalPrice: "subtotal_price",
-      totalPrice: "total_price",
-      totalTax: "total_tax",
-      weightUnit: "weight_unit",
-      fromAddress: "from_address",
-      toAddress: "to_address",
-      lineItems: "line_items",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      currency: z.optional(z.string()),
+      notes: z.optional(z.string()),
+      orderNumber: z.optional(z.string()),
+      orderStatus: z.optional(OrderStatusEnum$outboundSchema),
+      placedAt: z.string(),
+      shippingCost: z.optional(z.string()),
+      shippingCostCurrency: z.optional(z.string()),
+      shippingMethod: z.optional(z.string()),
+      subtotalPrice: z.optional(z.string()),
+      totalPrice: z.optional(z.string()),
+      totalTax: z.optional(z.string()),
+      weight: z.optional(z.string()),
+      weightUnit: z.optional(WeightUnitEnum$outboundSchema),
+      fromAddress: z.optional(AddressCreateRequest$outboundSchema),
+      toAddress: AddressCreateRequest$outboundSchema,
+      lineItems: z.optional(z.array(LineItemBase$outboundSchema)),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        orderNumber: "order_number",
+        orderStatus: "order_status",
+        placedAt: "placed_at",
+        shippingCost: "shipping_cost",
+        shippingCostCurrency: "shipping_cost_currency",
+        shippingMethod: "shipping_method",
+        subtotalPrice: "subtotal_price",
+        totalPrice: "total_price",
+        totalTax: "total_tax",
+        weightUnit: "weight_unit",
+        fromAddress: "from_address",
+        toAddress: "to_address",
+        lineItems: "line_items",
+      });
+    }),
+  )
 );
 
 export function orderCreateRequestToJSON(

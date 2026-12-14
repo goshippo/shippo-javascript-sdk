@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -30,17 +30,19 @@ export type TrackingStatusSubstatus = {
 export const TrackingStatusSubstatus$inboundSchema: z.ZodMiniType<
   TrackingStatusSubstatus,
   unknown
-> = z.pipe(
-  z.object({
-    code: z.string(),
-    text: z.string(),
-    action_required: z.boolean(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "action_required": "actionRequired",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      code: z.string(),
+      text: z.string(),
+      action_required: z.boolean(),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "action_required": "actionRequired",
+      });
+    }),
+  )
 );
 /** @internal */
 export type TrackingStatusSubstatus$Outbound = {
@@ -53,17 +55,19 @@ export type TrackingStatusSubstatus$Outbound = {
 export const TrackingStatusSubstatus$outboundSchema: z.ZodMiniType<
   TrackingStatusSubstatus$Outbound,
   TrackingStatusSubstatus
-> = z.pipe(
-  z.object({
-    code: z.string(),
-    text: z.string(),
-    actionRequired: z.boolean(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      actionRequired: "action_required",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      code: z.string(),
+      text: z.string(),
+      actionRequired: z.boolean(),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        actionRequired: "action_required",
+      });
+    }),
+  )
 );
 
 export function trackingStatusSubstatusToJSON(

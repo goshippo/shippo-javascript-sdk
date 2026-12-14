@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -27,11 +27,9 @@ export type ServiceLevelWithParent = {
    */
   name?: string | undefined;
   /**
-   * Further clarification of the service. For FedEx, a value of `ONERATE` indicates this
+   * Further clarification of the service. For FedEx, a value of `ONERATE` indicates this rate is a FedEx One Rate variant of the same service level — it shares the same `token` as the standard-rate object but is a separate rate with its own `amount`.
    *
    * @remarks
-   * rate is a FedEx One Rate variant of the same service level — it shares the same
-   * `token` as the standard-rate object but is a separate rate with its own `amount`.
    * Standard (non-One Rate) rates have an empty string here.
    */
   terms?: string | undefined;
@@ -56,20 +54,22 @@ export type ServiceLevelWithParent = {
 export const ServiceLevelWithParent$inboundSchema: z.ZodMiniType<
   ServiceLevelWithParent,
   unknown
-> = z.pipe(
-  z.object({
-    name: z.optional(z.string()),
-    terms: z.optional(z.string()),
-    token: z.optional(z.string()),
-    extended_token: z.optional(z.string()),
-    parent_servicelevel: z.optional(ServiceLevel$inboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "extended_token": "extendedToken",
-      "parent_servicelevel": "parentServicelevel",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      name: z.optional(z.string()),
+      terms: z.optional(z.string()),
+      token: z.optional(z.string()),
+      extended_token: z.optional(z.string()),
+      parent_servicelevel: z.optional(ServiceLevel$inboundSchema),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "extended_token": "extendedToken",
+        "parent_servicelevel": "parentServicelevel",
+      });
+    }),
+  )
 );
 /** @internal */
 export type ServiceLevelWithParent$Outbound = {
@@ -84,20 +84,22 @@ export type ServiceLevelWithParent$Outbound = {
 export const ServiceLevelWithParent$outboundSchema: z.ZodMiniType<
   ServiceLevelWithParent$Outbound,
   ServiceLevelWithParent
-> = z.pipe(
-  z.object({
-    name: z.optional(z.string()),
-    terms: z.optional(z.string()),
-    token: z.optional(z.string()),
-    extendedToken: z.optional(z.string()),
-    parentServicelevel: z.optional(ServiceLevel$outboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      extendedToken: "extended_token",
-      parentServicelevel: "parent_servicelevel",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      name: z.optional(z.string()),
+      terms: z.optional(z.string()),
+      token: z.optional(z.string()),
+      extendedToken: z.optional(z.string()),
+      parentServicelevel: z.optional(ServiceLevel$outboundSchema),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        extendedToken: "extended_token",
+        parentServicelevel: "parent_servicelevel",
+      });
+    }),
+  )
 );
 
 export function serviceLevelWithParentToJSON(

@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   FedExConnectExistingOwnAccountParameters,
   FedExConnectExistingOwnAccountParameters$Outbound,
@@ -14,10 +15,16 @@ import {
   UPSConnectExistingOwnAccountParameters$Outbound,
   UPSConnectExistingOwnAccountParameters$outboundSchema,
 } from "./upsconnectexistingownaccountparameters.js";
+import {
+  UPSConnectExistingOwnAccountStreamlinedParameters,
+  UPSConnectExistingOwnAccountStreamlinedParameters$Outbound,
+  UPSConnectExistingOwnAccountStreamlinedParameters$outboundSchema,
+} from "./upsconnectexistingownaccountstreamlinedparameters.js";
 
 export type ConnectExistingOwnAccountRequestParameters =
   | UPSConnectExistingOwnAccountParameters
   | FedExConnectExistingOwnAccountParameters
+  | UPSConnectExistingOwnAccountStreamlinedParameters
   | { [k: string]: any };
 
 export type ConnectExistingOwnAccountRequest = {
@@ -28,6 +35,7 @@ export type ConnectExistingOwnAccountRequest = {
   parameters:
     | UPSConnectExistingOwnAccountParameters
     | FedExConnectExistingOwnAccountParameters
+    | UPSConnectExistingOwnAccountStreamlinedParameters
     | { [k: string]: any };
   test?: boolean | undefined;
 };
@@ -36,6 +44,7 @@ export type ConnectExistingOwnAccountRequest = {
 export type ConnectExistingOwnAccountRequestParameters$Outbound =
   | UPSConnectExistingOwnAccountParameters$Outbound
   | FedExConnectExistingOwnAccountParameters$Outbound
+  | UPSConnectExistingOwnAccountStreamlinedParameters$Outbound
   | { [k: string]: any };
 
 /** @internal */
@@ -43,11 +52,14 @@ export const ConnectExistingOwnAccountRequestParameters$outboundSchema:
   z.ZodMiniType<
     ConnectExistingOwnAccountRequestParameters$Outbound,
     ConnectExistingOwnAccountRequestParameters
-  > = z.union([
-    UPSConnectExistingOwnAccountParameters$outboundSchema,
-    FedExConnectExistingOwnAccountParameters$outboundSchema,
-    z.record(z.string(), z.any()),
-  ]);
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.union([
+      UPSConnectExistingOwnAccountParameters$outboundSchema,
+      FedExConnectExistingOwnAccountParameters$outboundSchema,
+      UPSConnectExistingOwnAccountStreamlinedParameters$outboundSchema,
+      z.record(z.string(), z.any()),
+    ])
+  );
 
 export function connectExistingOwnAccountRequestParametersToJSON(
   connectExistingOwnAccountRequestParameters:
@@ -69,6 +81,7 @@ export type ConnectExistingOwnAccountRequest$Outbound = {
   parameters:
     | UPSConnectExistingOwnAccountParameters$Outbound
     | FedExConnectExistingOwnAccountParameters$Outbound
+    | UPSConnectExistingOwnAccountStreamlinedParameters$Outbound
     | { [k: string]: any };
   test?: boolean | undefined;
 };
@@ -77,24 +90,27 @@ export type ConnectExistingOwnAccountRequest$Outbound = {
 export const ConnectExistingOwnAccountRequest$outboundSchema: z.ZodMiniType<
   ConnectExistingOwnAccountRequest$Outbound,
   ConnectExistingOwnAccountRequest
-> = z.pipe(
-  z.object({
-    accountId: z.string(),
-    active: z.optional(z.boolean()),
-    carrier: z.string(),
-    metadata: z.optional(z.string()),
-    parameters: z.union([
-      UPSConnectExistingOwnAccountParameters$outboundSchema,
-      FedExConnectExistingOwnAccountParameters$outboundSchema,
-      z.record(z.string(), z.any()),
-    ]),
-    test: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      accountId: "account_id",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      accountId: z.string(),
+      active: z.optional(z.boolean()),
+      carrier: z.string(),
+      metadata: z.optional(z.string()),
+      parameters: z.union([
+        UPSConnectExistingOwnAccountParameters$outboundSchema,
+        FedExConnectExistingOwnAccountParameters$outboundSchema,
+        UPSConnectExistingOwnAccountStreamlinedParameters$outboundSchema,
+        z.record(z.string(), z.any()),
+      ]),
+      test: z.optional(z.boolean()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        accountId: "account_id",
+      });
+    }),
+  )
 );
 
 export function connectExistingOwnAccountRequestToJSON(

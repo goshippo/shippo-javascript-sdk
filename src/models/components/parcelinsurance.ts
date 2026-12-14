@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -48,7 +48,7 @@ export type ParcelInsurance = {
 /** @internal */
 export const ParcelInsuranceProvider$inboundSchema: z.ZodMiniEnum<
   typeof ParcelInsuranceProvider
-> = z.enum(ParcelInsuranceProvider);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(ParcelInsuranceProvider));
 /** @internal */
 export const ParcelInsuranceProvider$outboundSchema: z.ZodMiniEnum<
   typeof ParcelInsuranceProvider
@@ -58,12 +58,14 @@ export const ParcelInsuranceProvider$outboundSchema: z.ZodMiniEnum<
 export const ParcelInsurance$inboundSchema: z.ZodMiniType<
   ParcelInsurance,
   unknown
-> = z.object({
-  amount: z.optional(z.string()),
-  content: z.optional(z.string()),
-  currency: z.optional(z.string()),
-  provider: z.optional(ParcelInsuranceProvider$inboundSchema),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    amount: z.optional(z.string()),
+    content: z.optional(z.string()),
+    currency: z.optional(z.string()),
+    provider: z.optional(ParcelInsuranceProvider$inboundSchema),
+  })
+);
 /** @internal */
 export type ParcelInsurance$Outbound = {
   amount?: string | undefined;
@@ -76,12 +78,14 @@ export type ParcelInsurance$Outbound = {
 export const ParcelInsurance$outboundSchema: z.ZodMiniType<
   ParcelInsurance$Outbound,
   ParcelInsurance
-> = z.object({
-  amount: z.optional(z.string()),
-  content: z.optional(z.string()),
-  currency: z.optional(z.string()),
-  provider: z.optional(ParcelInsuranceProvider$outboundSchema),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    amount: z.optional(z.string()),
+    content: z.optional(z.string()),
+    currency: z.optional(z.string()),
+    provider: z.optional(ParcelInsuranceProvider$outboundSchema),
+  })
+);
 
 export function parcelInsuranceToJSON(
   parcelInsurance: ParcelInsurance,

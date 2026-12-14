@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   AddressCreateRequest,
   AddressCreateRequest$Outbound,
@@ -58,8 +59,7 @@ export type ShipmentCreateRequest = {
    * Date the shipment will be tendered to the carrier. Must be in the format `2014-01-18T00:35:03.463Z`.
    *
    * @remarks
-   * Defaults to current date and time if no value is provided. Please note that some carriers require this value to
-   * be in the future, on a working day, or similar.
+   * Defaults to current date and time if no value is provided. Please note that some carriers require this value to be in the future, on a working day, or similar.
    */
   shipmentDate?: string | undefined;
   addressFrom: AddressCreateRequest | string;
@@ -68,10 +68,7 @@ export type ShipmentCreateRequest = {
   customsDeclaration?: CustomsDeclarationCreateRequest | string | undefined;
   async?: boolean | undefined;
   /**
-   * List of [Carrier Accounts](/shippoapi/public-api/carrier-accounts) `object_id`s used to filter
-   *
-   * @remarks
-   * the returned rates.  If set, only rates from these carriers will be returned.
+   * List of [Carrier Accounts](/shippoapi/public-api/carrier-accounts) `object_id`s used to filter the returned rates. If set, only rates from these carriers will be returned.
    */
   carrierAccounts?: Array<string> | undefined;
   /**
@@ -96,7 +93,9 @@ export type AddressFrom$Outbound = AddressCreateRequest$Outbound | string;
 export const AddressFrom$outboundSchema: z.ZodMiniType<
   AddressFrom$Outbound,
   AddressFrom
-> = z.union([AddressCreateRequest$outboundSchema, z.string()]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([AddressCreateRequest$outboundSchema, z.string()])
+);
 
 export function addressFromToJSON(addressFrom: AddressFrom): string {
   return JSON.stringify(AddressFrom$outboundSchema.parse(addressFrom));
@@ -109,7 +108,9 @@ export type AddressReturn$Outbound = AddressCreateRequest$Outbound | string;
 export const AddressReturn$outboundSchema: z.ZodMiniType<
   AddressReturn$Outbound,
   AddressReturn
-> = z.union([AddressCreateRequest$outboundSchema, z.string()]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([AddressCreateRequest$outboundSchema, z.string()])
+);
 
 export function addressReturnToJSON(addressReturn: AddressReturn): string {
   return JSON.stringify(AddressReturn$outboundSchema.parse(addressReturn));
@@ -122,7 +123,9 @@ export type AddressTo$Outbound = AddressCreateRequest$Outbound | string;
 export const AddressTo$outboundSchema: z.ZodMiniType<
   AddressTo$Outbound,
   AddressTo
-> = z.union([AddressCreateRequest$outboundSchema, z.string()]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([AddressCreateRequest$outboundSchema, z.string()])
+);
 
 export function addressToToJSON(addressTo: AddressTo): string {
   return JSON.stringify(AddressTo$outboundSchema.parse(addressTo));
@@ -138,7 +141,9 @@ export const ShipmentCreateRequestCustomsDeclaration$outboundSchema:
   z.ZodMiniType<
     ShipmentCreateRequestCustomsDeclaration$Outbound,
     ShipmentCreateRequestCustomsDeclaration
-  > = z.union([CustomsDeclarationCreateRequest$outboundSchema, z.string()]);
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.union([CustomsDeclarationCreateRequest$outboundSchema, z.string()])
+  );
 
 export function shipmentCreateRequestCustomsDeclarationToJSON(
   shipmentCreateRequestCustomsDeclaration:
@@ -159,11 +164,13 @@ export type Parcels$Outbound =
 
 /** @internal */
 export const Parcels$outboundSchema: z.ZodMiniType<Parcels$Outbound, Parcels> =
-  z.union([
-    ParcelCreateRequest$outboundSchema,
-    ParcelCreateFromTemplateRequest$outboundSchema,
-    z.string(),
-  ]);
+  /* @__PURE__ */ lazySchema$(() =>
+    z.union([
+      ParcelCreateRequest$outboundSchema,
+      ParcelCreateFromTemplateRequest$outboundSchema,
+      z.string(),
+    ])
+  );
 
 export function parcelsToJSON(parcels: Parcels): string {
   return JSON.stringify(Parcels$outboundSchema.parse(parcels));
@@ -194,39 +201,41 @@ export type ShipmentCreateRequest$Outbound = {
 export const ShipmentCreateRequest$outboundSchema: z.ZodMiniType<
   ShipmentCreateRequest$Outbound,
   ShipmentCreateRequest
-> = z.pipe(
-  z.object({
-    extra: z.optional(ShipmentExtra$outboundSchema),
-    metadata: z.optional(z.string()),
-    shipmentDate: z.optional(z.string()),
-    addressFrom: z.union([AddressCreateRequest$outboundSchema, z.string()]),
-    addressReturn: z.optional(
-      z.union([AddressCreateRequest$outboundSchema, z.string()]),
-    ),
-    addressTo: z.union([AddressCreateRequest$outboundSchema, z.string()]),
-    customsDeclaration: z.optional(
-      z.union([CustomsDeclarationCreateRequest$outboundSchema, z.string()]),
-    ),
-    async: z.optional(z.boolean()),
-    carrierAccounts: z.optional(z.array(z.string())),
-    parcels: z.array(
-      z.union([
-        ParcelCreateRequest$outboundSchema,
-        ParcelCreateFromTemplateRequest$outboundSchema,
-        z.string(),
-      ]),
-    ),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      shipmentDate: "shipment_date",
-      addressFrom: "address_from",
-      addressReturn: "address_return",
-      addressTo: "address_to",
-      customsDeclaration: "customs_declaration",
-      carrierAccounts: "carrier_accounts",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      extra: z.optional(ShipmentExtra$outboundSchema),
+      metadata: z.optional(z.string()),
+      shipmentDate: z.optional(z.string()),
+      addressFrom: z.union([AddressCreateRequest$outboundSchema, z.string()]),
+      addressReturn: z.optional(
+        z.union([AddressCreateRequest$outboundSchema, z.string()]),
+      ),
+      addressTo: z.union([AddressCreateRequest$outboundSchema, z.string()]),
+      customsDeclaration: z.optional(
+        z.union([CustomsDeclarationCreateRequest$outboundSchema, z.string()]),
+      ),
+      async: z.optional(z.boolean()),
+      carrierAccounts: z.optional(z.array(z.string())),
+      parcels: z.array(
+        z.union([
+          ParcelCreateRequest$outboundSchema,
+          ParcelCreateFromTemplateRequest$outboundSchema,
+          z.string(),
+        ]),
+      ),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        shipmentDate: "shipment_date",
+        addressFrom: "address_from",
+        addressReturn: "address_return",
+        addressTo: "address_to",
+        customsDeclaration: "customs_declaration",
+        carrierAccounts: "carrier_accounts",
+      });
+    }),
+  )
 );
 
 export function shipmentCreateRequestToJSON(

@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 
 export const AddressValidationResultsMessageSourceEnum = {
@@ -15,9 +16,10 @@ export type AddressValidationResultsMessageSourceEnum = ClosedEnum<
 
 /** @internal */
 export const AddressValidationResultsMessageSourceEnum$inboundSchema:
-  z.ZodMiniEnum<typeof AddressValidationResultsMessageSourceEnum> = z.enum(
-    AddressValidationResultsMessageSourceEnum,
-  );
+  z.ZodMiniEnum<typeof AddressValidationResultsMessageSourceEnum> =
+    /* @__PURE__ */ lazySchema$(() =>
+      z.enum(AddressValidationResultsMessageSourceEnum)
+    );
 /** @internal */
 export const AddressValidationResultsMessageSourceEnum$outboundSchema:
   z.ZodMiniEnum<typeof AddressValidationResultsMessageSourceEnum> =

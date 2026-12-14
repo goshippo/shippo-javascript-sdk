@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -38,22 +38,24 @@ export type CustomsInvoicedCharges = {
 export const CustomsInvoicedCharges$inboundSchema: z.ZodMiniType<
   CustomsInvoicedCharges,
   unknown
-> = z.pipe(
-  z.object({
-    currency: z.string(),
-    total_shipping: z.optional(z.string()),
-    total_taxes: z.optional(z.string()),
-    total_duties: z.optional(z.string()),
-    other_fees: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "total_shipping": "totalShipping",
-      "total_taxes": "totalTaxes",
-      "total_duties": "totalDuties",
-      "other_fees": "otherFees",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      currency: z.string(),
+      total_shipping: z.optional(z.string()),
+      total_taxes: z.optional(z.string()),
+      total_duties: z.optional(z.string()),
+      other_fees: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "total_shipping": "totalShipping",
+        "total_taxes": "totalTaxes",
+        "total_duties": "totalDuties",
+        "other_fees": "otherFees",
+      });
+    }),
+  )
 );
 
 export function customsInvoicedChargesFromJSON(

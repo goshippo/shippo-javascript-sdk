@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -34,13 +34,11 @@ export const Status = {
 export type Status = ClosedEnum<typeof Status>;
 
 /**
- * The batch shipment object is a wrapper around a shipment object, which include shipment-specific information
+ * The batch shipment object is a wrapper around a shipment object, which includes shipment-specific information for batch processing.
  *
  * @remarks
- * for batch processing.
  *
- * Note: batch shipments can only be created on the batch endpoint, either when creating a batch object or by through
- * the `/batches/{BATCH_OBJECT_ID}/add_shipments` endpoint
+ * Note: batch shipments can only be created on the batch endpoint, either when creating a batch object or through the `/batches/{BATCH_OBJECT_ID}/add_shipments` endpoint.
  */
 export type BatchShipment = {
   /**
@@ -48,18 +46,14 @@ export type BatchShipment = {
    */
   carrierAccount?: string | undefined;
   /**
-   * A string of up to 100 characters that can be filled with any additional information you want
-   *
-   * @remarks
-   * to attach to the object.
+   * A string of up to 100 characters that can be filled with any additional information you want to attach to the object.
    */
   metadata?: string | undefined;
   /**
    * A token that sets the shipping method for the batch, overriding the batch default.
    *
    * @remarks
-   * Servicelevel tokens can be found [in this list](/shippoapi/public-api/service-levels)
-   * or [at this endpoint](/shippoapi/public-api/carrier-accounts/listcarrieraccounts).
+   * Servicelevel tokens can be found [in this list](/shippoapi/public-api/service-levels) or [at this endpoint](/shippoapi/public-api/carrier-accounts/listcarrieraccounts).
    */
   servicelevelToken?: string | undefined;
   /**
@@ -90,32 +84,33 @@ export type BatchShipment = {
 };
 
 /** @internal */
-export const Status$inboundSchema: z.ZodMiniEnum<typeof Status> = z.enum(
-  Status,
-);
+export const Status$inboundSchema: z.ZodMiniEnum<typeof Status> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(Status));
 
 /** @internal */
 export const BatchShipment$inboundSchema: z.ZodMiniType<
   BatchShipment,
   unknown
-> = z.pipe(
-  z.object({
-    carrier_account: z.optional(z.string()),
-    metadata: z.optional(z.string()),
-    servicelevel_token: z.optional(z.string()),
-    messages: z.optional(z.array(z.any())),
-    object_id: z.string(),
-    shipment: z.string(),
-    status: Status$inboundSchema,
-    transaction: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "carrier_account": "carrierAccount",
-      "servicelevel_token": "servicelevelToken",
-      "object_id": "objectId",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      carrier_account: z.optional(z.string()),
+      metadata: z.optional(z.string()),
+      servicelevel_token: z.optional(z.string()),
+      messages: z.optional(z.array(z.any())),
+      object_id: z.string(),
+      shipment: z.string(),
+      status: Status$inboundSchema,
+      transaction: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "carrier_account": "carrierAccount",
+        "servicelevel_token": "servicelevelToken",
+        "object_id": "objectId",
+      });
+    }),
+  )
 );
 
 export function batchShipmentFromJSON(

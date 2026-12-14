@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 
 /**
@@ -30,6 +31,7 @@ export type CustomsDeclarationB13AFilingOptionEnum = ClosedEnum<
 
 /** @internal */
 export const CustomsDeclarationB13AFilingOptionEnum$outboundSchema:
-  z.ZodMiniEnum<typeof CustomsDeclarationB13AFilingOptionEnum> = z.enum(
-    CustomsDeclarationB13AFilingOptionEnum,
-  );
+  z.ZodMiniEnum<typeof CustomsDeclarationB13AFilingOptionEnum> =
+    /* @__PURE__ */ lazySchema$(() =>
+      z.enum(CustomsDeclarationB13AFilingOptionEnum)
+    );

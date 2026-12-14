@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -22,30 +22,32 @@ export type ShippoAccount = {
 export const ShippoAccount$inboundSchema: z.ZodMiniType<
   ShippoAccount,
   unknown
-> = z.pipe(
-  z.object({
-    email: z.string(),
-    first_name: z.string(),
-    last_name: z.string(),
-    company_name: z.optional(z.string()),
-    object_created: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    object_id: z.optional(z.string()),
-    object_updated: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "first_name": "firstName",
-      "last_name": "lastName",
-      "company_name": "companyName",
-      "object_created": "objectCreated",
-      "object_id": "objectId",
-      "object_updated": "objectUpdated",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      email: z.string(),
+      first_name: z.string(),
+      last_name: z.string(),
+      company_name: z.optional(z.string()),
+      object_created: z.optional(
+        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
+      ),
+      object_id: z.optional(z.string()),
+      object_updated: z.optional(
+        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
+      ),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "first_name": "firstName",
+        "last_name": "lastName",
+        "company_name": "companyName",
+        "object_created": "objectCreated",
+        "object_id": "objectId",
+        "object_updated": "objectUpdated",
+      });
+    }),
+  )
 );
 
 export function shippoAccountFromJSON(

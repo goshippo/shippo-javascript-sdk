@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -58,33 +58,42 @@ export type Refund = {
 };
 
 /** @internal */
-export const RefundStatus$inboundSchema: z.ZodMiniEnum<typeof RefundStatus> = z
-  .enum(RefundStatus);
+export const RefundStatus$inboundSchema: z.ZodMiniEnum<typeof RefundStatus> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(RefundStatus));
 
 /** @internal */
-export const Refund$inboundSchema: z.ZodMiniType<Refund, unknown> = z.pipe(
-  z.object({
-    object_created: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    object_id: z.optional(z.string()),
-    object_owner: z.optional(z.string()),
-    object_updated: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    status: z.optional(RefundStatus$inboundSchema),
-    test: z.optional(z.boolean()),
-    transaction: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "object_created": "objectCreated",
-      "object_id": "objectId",
-      "object_owner": "objectOwner",
-      "object_updated": "objectUpdated",
-    });
-  }),
-);
+export const Refund$inboundSchema: z.ZodMiniType<Refund, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        object_created: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        object_id: z.optional(z.string()),
+        object_owner: z.optional(z.string()),
+        object_updated: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        status: z.optional(RefundStatus$inboundSchema),
+        test: z.optional(z.boolean()),
+        transaction: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "object_created": "objectCreated",
+          "object_id": "objectId",
+          "object_owner": "objectOwner",
+          "object_updated": "objectUpdated",
+        });
+      }),
+    )
+  );
 
 export function refundFromJSON(
   jsonString: string,

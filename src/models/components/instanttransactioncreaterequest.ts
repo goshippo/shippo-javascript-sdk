@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import {
   ShipmentCreateRequest,
@@ -36,7 +37,7 @@ export type InstantTransactionCreateRequest = {
 
 /** @internal */
 export const LabelFileType$outboundSchema: z.ZodMiniEnum<typeof LabelFileType> =
-  z.enum(LabelFileType);
+  /* @__PURE__ */ lazySchema$(() => z.enum(LabelFileType));
 
 /** @internal */
 export type InstantTransactionCreateRequest$Outbound = {
@@ -53,23 +54,25 @@ export type InstantTransactionCreateRequest$Outbound = {
 export const InstantTransactionCreateRequest$outboundSchema: z.ZodMiniType<
   InstantTransactionCreateRequest$Outbound,
   InstantTransactionCreateRequest
-> = z.pipe(
-  z.object({
-    async: z._default(z.boolean(), false),
-    carrierAccount: z.string(),
-    labelFileType: z.optional(LabelFileType$outboundSchema),
-    metadata: z.optional(z.string()),
-    servicelevelToken: z.string(),
-    shipment: ShipmentCreateRequest$outboundSchema,
-    order: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      carrierAccount: "carrier_account",
-      labelFileType: "label_file_type",
-      servicelevelToken: "servicelevel_token",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      async: z._default(z.boolean(), false),
+      carrierAccount: z.string(),
+      labelFileType: z.optional(LabelFileType$outboundSchema),
+      metadata: z.optional(z.string()),
+      servicelevelToken: z.string(),
+      shipment: ShipmentCreateRequest$outboundSchema,
+      order: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        carrierAccount: "carrier_account",
+        labelFileType: "label_file_type",
+        servicelevelToken: "servicelevel_token",
+      });
+    }),
+  )
 );
 
 export function instantTransactionCreateRequestToJSON(

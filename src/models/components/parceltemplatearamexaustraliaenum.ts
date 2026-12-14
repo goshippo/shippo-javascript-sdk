@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 
 /**
@@ -38,7 +39,9 @@ export type ParcelTemplateAramexAustraliaEnum = ClosedEnum<
 /** @internal */
 export const ParcelTemplateAramexAustraliaEnum$inboundSchema: z.ZodMiniEnum<
   typeof ParcelTemplateAramexAustraliaEnum
-> = z.enum(ParcelTemplateAramexAustraliaEnum);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.enum(ParcelTemplateAramexAustraliaEnum)
+);
 /** @internal */
 export const ParcelTemplateAramexAustraliaEnum$outboundSchema: z.ZodMiniEnum<
   typeof ParcelTemplateAramexAustraliaEnum

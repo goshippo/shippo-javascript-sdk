@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -22,13 +22,7 @@ export type ServiceGroup = {
    */
   description: string;
   /**
-   * String representation of an amount to be returned as the flat rate
-   *
-   * @remarks
-   * if 1. The service group is of type `LIVE_RATE` and no matching rates
-   * were found; or 2. The service group is of type `FLAT_RATE`. Either
-   * integers or decimals are accepted. Required unless type is
-   * `FREE_SHIPPING`
+   * String representation of an amount to be returned as the flat rate if 1. The service group is of type `LIVE_RATE` and no matching rates were found; or 2. The service group is of type `FLAT_RATE`. Either integers or decimals are accepted. Required unless type is `FREE_SHIPPING`
    */
   flatRate?: string | undefined;
   /**
@@ -40,11 +34,7 @@ export type ServiceGroup = {
    */
   freeShippingThresholdCurrency?: string | undefined;
   /**
-   * For service groups of type `FREE_SHIPPING`, this field must be required to configure the minimum
-   *
-   * @remarks
-   * cart total (total cost of items in the cart) for this service group to be returned for rates at
-   * checkout. Optional unless type is `FREE_SHIPPING`
+   * For service groups of type `FREE_SHIPPING`, this field must be required to configure the minimum cart total (total cost of items in the cart) for this service group to be returned for rates at checkout. Optional unless type is `FREE_SHIPPING`
    */
   freeShippingThresholdMin?: string | undefined;
   /**
@@ -78,32 +68,36 @@ export type ServiceGroup = {
 
 /** @internal */
 export const ServiceGroup$inboundSchema: z.ZodMiniType<ServiceGroup, unknown> =
-  z.pipe(
-    z.object({
-      description: z.string(),
-      flat_rate: z.optional(z.string()),
-      flat_rate_currency: z.optional(z.string()),
-      free_shipping_threshold_currency: z.optional(z.string()),
-      free_shipping_threshold_min: z.optional(z.string()),
-      name: z.string(),
-      rate_adjustment: z.optional(z.int()),
-      type: ServiceGroupTypeEnum$inboundSchema,
-      object_id: z.string(),
-      is_active: z.optional(z.boolean()),
-      service_levels: z.array(ServiceGroupAccountAndServiceLevel$inboundSchema),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        "flat_rate": "flatRate",
-        "flat_rate_currency": "flatRateCurrency",
-        "free_shipping_threshold_currency": "freeShippingThresholdCurrency",
-        "free_shipping_threshold_min": "freeShippingThresholdMin",
-        "rate_adjustment": "rateAdjustment",
-        "object_id": "objectId",
-        "is_active": "isActive",
-        "service_levels": "serviceLevels",
-      });
-    }),
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        description: z.string(),
+        flat_rate: z.optional(z.string()),
+        flat_rate_currency: z.optional(z.string()),
+        free_shipping_threshold_currency: z.optional(z.string()),
+        free_shipping_threshold_min: z.optional(z.string()),
+        name: z.string(),
+        rate_adjustment: z.optional(z.int()),
+        type: ServiceGroupTypeEnum$inboundSchema,
+        object_id: z.string(),
+        is_active: z.optional(z.boolean()),
+        service_levels: z.array(
+          ServiceGroupAccountAndServiceLevel$inboundSchema,
+        ),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "flat_rate": "flatRate",
+          "flat_rate_currency": "flatRateCurrency",
+          "free_shipping_threshold_currency": "freeShippingThresholdCurrency",
+          "free_shipping_threshold_min": "freeShippingThresholdMin",
+          "rate_adjustment": "rateAdjustment",
+          "object_id": "objectId",
+          "is_active": "isActive",
+          "service_levels": "serviceLevels",
+        });
+      }),
+    )
   );
 
 export function serviceGroupFromJSON(

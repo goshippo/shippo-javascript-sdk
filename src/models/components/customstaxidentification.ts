@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -37,10 +37,7 @@ export type CustomsTaxIdentificationType = ClosedEnum<
 >;
 
 /**
- * Tax identification that may be required to ship in certain countries. Typically used to assess duties on
- *
- * @remarks
- * goods that are crossing a border.
+ * Tax identification that may be required to ship in certain countries. Typically used to assess duties on goods that are crossing a border.
  */
 export type CustomsTaxIdentification = {
   /**
@@ -62,7 +59,7 @@ export type CustomsTaxIdentification = {
 /** @internal */
 export const CustomsTaxIdentificationType$inboundSchema: z.ZodMiniEnum<
   typeof CustomsTaxIdentificationType
-> = z.enum(CustomsTaxIdentificationType);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(CustomsTaxIdentificationType));
 /** @internal */
 export const CustomsTaxIdentificationType$outboundSchema: z.ZodMiniEnum<
   typeof CustomsTaxIdentificationType
@@ -72,10 +69,12 @@ export const CustomsTaxIdentificationType$outboundSchema: z.ZodMiniEnum<
 export const CustomsTaxIdentification$inboundSchema: z.ZodMiniType<
   CustomsTaxIdentification,
   unknown
-> = z.object({
-  number: z.optional(z.string()),
-  type: z.optional(CustomsTaxIdentificationType$inboundSchema),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    number: z.optional(z.string()),
+    type: z.optional(CustomsTaxIdentificationType$inboundSchema),
+  })
+);
 /** @internal */
 export type CustomsTaxIdentification$Outbound = {
   number?: string | undefined;
@@ -86,10 +85,12 @@ export type CustomsTaxIdentification$Outbound = {
 export const CustomsTaxIdentification$outboundSchema: z.ZodMiniType<
   CustomsTaxIdentification$Outbound,
   CustomsTaxIdentification
-> = z.object({
-  number: z.optional(z.string()),
-  type: z.optional(CustomsTaxIdentificationType$outboundSchema),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    number: z.optional(z.string()),
+    type: z.optional(CustomsTaxIdentificationType$outboundSchema),
+  })
+);
 
 export function customsTaxIdentificationToJSON(
   customsTaxIdentification: CustomsTaxIdentification,

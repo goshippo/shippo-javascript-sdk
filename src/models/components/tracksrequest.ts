@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type TracksRequest = {
   /**
@@ -31,17 +32,19 @@ export type TracksRequest$Outbound = {
 export const TracksRequest$outboundSchema: z.ZodMiniType<
   TracksRequest$Outbound,
   TracksRequest
-> = z.pipe(
-  z.object({
-    carrier: z.string(),
-    metadata: z.optional(z.string()),
-    trackingNumber: z.string(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      trackingNumber: "tracking_number",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      carrier: z.string(),
+      metadata: z.optional(z.string()),
+      trackingNumber: z.string(),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        trackingNumber: "tracking_number",
+      });
+    }),
+  )
 );
 
 export function tracksRequestToJSON(tracksRequest: TracksRequest): string {

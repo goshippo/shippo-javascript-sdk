@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type CarrierAccountPosteItalianeCreateRequestParameters = {};
 
@@ -19,7 +20,7 @@ export const CarrierAccountPosteItalianeCreateRequestParameters$outboundSchema:
   z.ZodMiniType<
     CarrierAccountPosteItalianeCreateRequestParameters$Outbound,
     CarrierAccountPosteItalianeCreateRequestParameters
-  > = z.object({});
+  > = /* @__PURE__ */ lazySchema$(() => z.object({}));
 
 export function carrierAccountPosteItalianeCreateRequestParametersToJSON(
   carrierAccountPosteItalianeCreateRequestParameters:
@@ -43,12 +44,14 @@ export const CarrierAccountPosteItalianeCreateRequest$outboundSchema:
   z.ZodMiniType<
     CarrierAccountPosteItalianeCreateRequest$Outbound,
     CarrierAccountPosteItalianeCreateRequest
-  > = z.object({
-    carrier: z.literal("poste_italiane"),
-    parameters: z.lazy(() =>
-      CarrierAccountPosteItalianeCreateRequestParameters$outboundSchema
-    ),
-  });
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      carrier: z.literal("poste_italiane"),
+      parameters: z.lazy(() =>
+        CarrierAccountPosteItalianeCreateRequestParameters$outboundSchema
+      ),
+    })
+  );
 
 export function carrierAccountPosteItalianeCreateRequestToJSON(
   carrierAccountPosteItalianeCreateRequest:

@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type CarrierAccountUPSCreateRequestParameters = {
   billingAddressCity: string;
@@ -83,47 +84,49 @@ export const CarrierAccountUPSCreateRequestParameters$outboundSchema:
   z.ZodMiniType<
     CarrierAccountUPSCreateRequestParameters$Outbound,
     CarrierAccountUPSCreateRequestParameters
-  > = z.pipe(
-    z.object({
-      billingAddressCity: z.string(),
-      billingAddressCountryIso2: z.string(),
-      billingAddressState: z.string(),
-      billingAddressStreet1: z.string(),
-      billingAddressStreet2: z.optional(z.string()),
-      billingAddressZip: z.string(),
-      company: z.optional(z.string()),
-      email: z.optional(z.string()),
-      fullName: z.optional(z.string()),
-      phone: z.optional(z.string()),
-      pickupAddressCity: z.string(),
-      pickupAddressCountryIso2: z.string(),
-      pickupAddressSameAsBillingAddress: z.optional(z.boolean()),
-      pickupAddressState: z.string(),
-      pickupAddressStreet1: z.string(),
-      pickupAddressStreet2: z.optional(z.string()),
-      pickupAddressZip: z.string(),
-      upsAgreements: z.boolean(),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        billingAddressCity: "billing_address_city",
-        billingAddressCountryIso2: "billing_address_country_iso2",
-        billingAddressState: "billing_address_state",
-        billingAddressStreet1: "billing_address_street1",
-        billingAddressStreet2: "billing_address_street2",
-        billingAddressZip: "billing_address_zip",
-        fullName: "full_name",
-        pickupAddressCity: "pickup_address_city",
-        pickupAddressCountryIso2: "pickup_address_country_iso2",
-        pickupAddressSameAsBillingAddress:
-          "pickup_address_same_as_billing_address",
-        pickupAddressState: "pickup_address_state",
-        pickupAddressStreet1: "pickup_address_street1",
-        pickupAddressStreet2: "pickup_address_street2",
-        pickupAddressZip: "pickup_address_zip",
-        upsAgreements: "ups_agreements",
-      });
-    }),
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        billingAddressCity: z.string(),
+        billingAddressCountryIso2: z.string(),
+        billingAddressState: z.string(),
+        billingAddressStreet1: z.string(),
+        billingAddressStreet2: z.optional(z.string()),
+        billingAddressZip: z.string(),
+        company: z.optional(z.string()),
+        email: z.optional(z.string()),
+        fullName: z.optional(z.string()),
+        phone: z.optional(z.string()),
+        pickupAddressCity: z.string(),
+        pickupAddressCountryIso2: z.string(),
+        pickupAddressSameAsBillingAddress: z.optional(z.boolean()),
+        pickupAddressState: z.string(),
+        pickupAddressStreet1: z.string(),
+        pickupAddressStreet2: z.optional(z.string()),
+        pickupAddressZip: z.string(),
+        upsAgreements: z.boolean(),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          billingAddressCity: "billing_address_city",
+          billingAddressCountryIso2: "billing_address_country_iso2",
+          billingAddressState: "billing_address_state",
+          billingAddressStreet1: "billing_address_street1",
+          billingAddressStreet2: "billing_address_street2",
+          billingAddressZip: "billing_address_zip",
+          fullName: "full_name",
+          pickupAddressCity: "pickup_address_city",
+          pickupAddressCountryIso2: "pickup_address_country_iso2",
+          pickupAddressSameAsBillingAddress:
+            "pickup_address_same_as_billing_address",
+          pickupAddressState: "pickup_address_state",
+          pickupAddressStreet1: "pickup_address_street1",
+          pickupAddressStreet2: "pickup_address_street2",
+          pickupAddressZip: "pickup_address_zip",
+          upsAgreements: "ups_agreements",
+        });
+      }),
+    )
   );
 
 export function carrierAccountUPSCreateRequestParametersToJSON(

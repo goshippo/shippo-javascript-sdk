@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -13,10 +13,7 @@ import {
 } from "./addressvalidationresultsmessage.js";
 
 /**
- * Object that contains information regarding if an address had been validated or not. Also contains any messages
- *
- * @remarks
- * generated during validation. Children keys are `is_valid`(boolean) and `messages`(array).
+ * Object that contains information regarding if an address had been validated or not. Also contains any messages generated during validation. Children keys are `is_valid`(boolean) and `messages`(array).
  */
 export type AddressValidationResults = {
   isValid?: boolean | undefined;
@@ -27,18 +24,20 @@ export type AddressValidationResults = {
 export const AddressValidationResults$inboundSchema: z.ZodMiniType<
   AddressValidationResults,
   unknown
-> = z.pipe(
-  z.object({
-    is_valid: z.optional(z.boolean()),
-    messages: z.optional(
-      z.array(AddressValidationResultsMessage$inboundSchema),
-    ),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "is_valid": "isValid",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      is_valid: z.optional(z.boolean()),
+      messages: z.optional(
+        z.array(AddressValidationResultsMessage$inboundSchema),
+      ),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "is_valid": "isValid",
+      });
+    }),
+  )
 );
 
 export function addressValidationResultsFromJSON(

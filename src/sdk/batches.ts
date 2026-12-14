@@ -37,6 +37,8 @@ export class Batches extends ClientSDK {
    *
    * Batch shipments are displayed 100 at a time. You can iterate through each page using the `?page=` query parameter. You can also filter based on batch shipment status, for example, by passing a query param like `?object_results=creation_failed`.
    *
+   * Use this endpoint to get new `label_url` values when the `Expires` value on the current URLs is in the past. Send one call for each batch. If the batch `object_created` is more than one year ago, this endpoint does not return new URLs.
+   *
    * For more details on filtering results, see our guide on [filtering](https://docs.goshippo.com/docs/api_concepts/filtering/).
    */
   async get(
@@ -79,8 +81,7 @@ export class Batches extends ClientSDK {
    * @remarks
    * Purchases an existing batch with a status of `VALID`.
    * Once you send a POST request to the purchase endpoint the batch status will change to `PURCHASING`.
-   * When all the shipments are purchased, the status will change to `PURCHASED` and you will receive a
-   * `batch_purchased` webhook indicating that the batch has been purchased
+   * When all the shipments are purchased, the status will change to `PURCHASED` and you will receive a `batch_purchased` webhook indicating that the batch has been purchased.
    */
   async purchase(
     batchId: string,

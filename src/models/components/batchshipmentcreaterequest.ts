@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   ShipmentCreateRequest,
   ShipmentCreateRequest$Outbound,
@@ -16,18 +17,14 @@ export type BatchShipmentCreateRequest = {
    */
   carrierAccount?: string | undefined;
   /**
-   * A string of up to 100 characters that can be filled with any additional information you want
-   *
-   * @remarks
-   * to attach to the object.
+   * A string of up to 100 characters that can be filled with any additional information you want to attach to the object.
    */
   metadata?: string | undefined;
   /**
    * A token that sets the shipping method for the batch, overriding the batch default.
    *
    * @remarks
-   * Servicelevel tokens can be found [in this list](/shippoapi/public-api/service-levels)
-   * or [at this endpoint](/shippoapi/public-api/carrier-accounts/listcarrieraccounts).
+   * Servicelevel tokens can be found [in this list](/shippoapi/public-api/service-levels) or [at this endpoint](/shippoapi/public-api/carrier-accounts/listcarrieraccounts).
    */
   servicelevelToken?: string | undefined;
   shipment: ShipmentCreateRequest;
@@ -45,19 +42,21 @@ export type BatchShipmentCreateRequest$Outbound = {
 export const BatchShipmentCreateRequest$outboundSchema: z.ZodMiniType<
   BatchShipmentCreateRequest$Outbound,
   BatchShipmentCreateRequest
-> = z.pipe(
-  z.object({
-    carrierAccount: z.optional(z.string()),
-    metadata: z.optional(z.string()),
-    servicelevelToken: z.optional(z.string()),
-    shipment: ShipmentCreateRequest$outboundSchema,
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      carrierAccount: "carrier_account",
-      servicelevelToken: "servicelevel_token",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      carrierAccount: z.optional(z.string()),
+      metadata: z.optional(z.string()),
+      servicelevelToken: z.optional(z.string()),
+      shipment: ShipmentCreateRequest$outboundSchema,
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        carrierAccount: "carrier_account",
+        servicelevelToken: "servicelevel_token",
+      });
+    }),
+  )
 );
 
 export function batchShipmentCreateRequestToJSON(

@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -22,14 +22,11 @@ export const Provider = {
 export type Provider = ClosedEnum<typeof Provider>;
 
 /**
- * To add 3rd party insurance powered by [XCover](https://docs.goshippo.com/docs/shipments/shippinginsurance/),
+ * To add 3rd party insurance powered by [XCover](https://docs.goshippo.com/docs/shipments/shippinginsurance/), specify `amount`, `content`, and `currency`. Alternatively, you can choose carrier provided insurance by additionally specifying `provider` (UPS, FedEx and OnTrac only).
  *
  * @remarks
- * specify `amount`, `content`, and `currency`. Alternatively, you can choose carrier provided insurance
- * by additionally specifying `provider` (UPS, FedEx and OnTrac only).
  *
- * If you do not want to add insurance
- * to your shipment, do not set these parameters.
+ * If you do not want to add insurance to your shipment, do not set these parameters.
  */
 export type Insurance = {
   /**
@@ -54,21 +51,22 @@ export type Insurance = {
 };
 
 /** @internal */
-export const Provider$inboundSchema: z.ZodMiniEnum<typeof Provider> = z.enum(
-  Provider,
-);
+export const Provider$inboundSchema: z.ZodMiniEnum<typeof Provider> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(Provider));
 /** @internal */
 export const Provider$outboundSchema: z.ZodMiniEnum<typeof Provider> =
   Provider$inboundSchema;
 
 /** @internal */
-export const Insurance$inboundSchema: z.ZodMiniType<Insurance, unknown> = z
-  .object({
-    amount: z.optional(z.string()),
-    content: z.optional(z.string()),
-    currency: z.optional(z.string()),
-    provider: z.optional(Provider$inboundSchema),
-  });
+export const Insurance$inboundSchema: z.ZodMiniType<Insurance, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      amount: z.optional(z.string()),
+      content: z.optional(z.string()),
+      currency: z.optional(z.string()),
+      provider: z.optional(Provider$inboundSchema),
+    })
+  );
 /** @internal */
 export type Insurance$Outbound = {
   amount?: string | undefined;
@@ -81,12 +79,14 @@ export type Insurance$Outbound = {
 export const Insurance$outboundSchema: z.ZodMiniType<
   Insurance$Outbound,
   Insurance
-> = z.object({
-  amount: z.optional(z.string()),
-  content: z.optional(z.string()),
-  currency: z.optional(z.string()),
-  provider: z.optional(Provider$outboundSchema),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    amount: z.optional(z.string()),
+    content: z.optional(z.string()),
+    currency: z.optional(z.string()),
+    provider: z.optional(Provider$outboundSchema),
+  })
+);
 
 export function insuranceToJSON(insurance: Insurance): string {
   return JSON.stringify(Insurance$outboundSchema.parse(insurance));

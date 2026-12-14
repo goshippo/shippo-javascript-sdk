@@ -3,15 +3,12 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 /**
- * Message returned with supporting information from a request. In some cases this can be an error message,
- *
- * @remarks
- * for example a timeout from a carrier. If available, the origin of the message is displayed in `source`.
+ * Message returned with supporting information from a request. In some cases this can be an error message, for example a timeout from a carrier. If available, the origin of the message is displayed in `source`.
  */
 export type ResponseMessage = {
   /**
@@ -32,11 +29,13 @@ export type ResponseMessage = {
 export const ResponseMessage$inboundSchema: z.ZodMiniType<
   ResponseMessage,
   unknown
-> = z.object({
-  source: z.optional(z.string()),
-  code: z.optional(z.string()),
-  text: z.optional(z.string()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    source: z.optional(z.string()),
+    code: z.optional(z.string()),
+    text: z.optional(z.string()),
+  })
+);
 /** @internal */
 export type ResponseMessage$Outbound = {
   source?: string | undefined;
@@ -48,11 +47,13 @@ export type ResponseMessage$Outbound = {
 export const ResponseMessage$outboundSchema: z.ZodMiniType<
   ResponseMessage$Outbound,
   ResponseMessage
-> = z.object({
-  source: z.optional(z.string()),
-  code: z.optional(z.string()),
-  text: z.optional(z.string()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    source: z.optional(z.string()),
+    code: z.optional(z.string()),
+    text: z.optional(z.string()),
+  })
+);
 
 export function responseMessageToJSON(
   responseMessage: ResponseMessage,

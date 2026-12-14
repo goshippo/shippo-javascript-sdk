@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   CarrierAccountDHLExpressCreateRequestParameters,
   CarrierAccountDHLExpressCreateRequestParameters$Outbound,
@@ -25,10 +26,13 @@ export const CarrierAccountDHLExpressCreateRequest$outboundSchema:
   z.ZodMiniType<
     CarrierAccountDHLExpressCreateRequest$Outbound,
     CarrierAccountDHLExpressCreateRequest
-  > = z.object({
-    carrier: z.literal("dhl_express"),
-    parameters: CarrierAccountDHLExpressCreateRequestParameters$outboundSchema,
-  });
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      carrier: z.literal("dhl_express"),
+      parameters:
+        CarrierAccountDHLExpressCreateRequestParameters$outboundSchema,
+    })
+  );
 
 export function carrierAccountDHLExpressCreateRequestToJSON(
   carrierAccountDHLExpressCreateRequest: CarrierAccountDHLExpressCreateRequest,

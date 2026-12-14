@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 
 /**
@@ -24,7 +25,7 @@ export type DistanceUnitEnum = ClosedEnum<typeof DistanceUnitEnum>;
 /** @internal */
 export const DistanceUnitEnum$inboundSchema: z.ZodMiniEnum<
   typeof DistanceUnitEnum
-> = z.enum(DistanceUnitEnum);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(DistanceUnitEnum));
 /** @internal */
 export const DistanceUnitEnum$outboundSchema: z.ZodMiniEnum<
   typeof DistanceUnitEnum

@@ -4,12 +4,17 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type GetCustomsItemGlobals = {
   /**
    * Optional string used to pick a non-default API version to use. See our [API version](https://docs.goshippo.com/docs/api_concepts/apiversioning/) guide.
    */
   shippoApiVersion?: string | undefined;
+  /**
+   * Optional. The object ID of a Managed Shippo Account. Platform accounts set this to make the request on behalf of one of their managed accounts. See the [Platform accounts guide](https://docs.goshippo.com/platform-accounts/platform-using-accounts).
+   */
+  shippoAccountId?: string | undefined;
 };
 
 export type GetCustomsItemRequest = {
@@ -33,16 +38,18 @@ export type GetCustomsItemRequest$Outbound = {
 export const GetCustomsItemRequest$outboundSchema: z.ZodMiniType<
   GetCustomsItemRequest$Outbound,
   GetCustomsItemRequest
-> = z.pipe(
-  z.object({
-    customsItemId: z.string(),
-    page: z._default(z.int(), 1),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      customsItemId: "CustomsItemId",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      customsItemId: z.string(),
+      page: z._default(z.int(), 1),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        customsItemId: "CustomsItemId",
+      });
+    }),
+  )
 );
 
 export function getCustomsItemRequestToJSON(

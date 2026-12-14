@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -37,11 +37,13 @@ export type WebhookPayloadTrack = {
 export const WebhookPayloadTrack$inboundSchema: z.ZodMiniType<
   WebhookPayloadTrack,
   unknown
-> = z.object({
-  event: z.optional(WebhookEventTypeEnum$inboundSchema),
-  test: z.optional(z.boolean()),
-  data: z.optional(Track$inboundSchema),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    event: z.optional(WebhookEventTypeEnum$inboundSchema),
+    test: z.optional(z.boolean()),
+    data: z.optional(Track$inboundSchema),
+  })
+);
 /** @internal */
 export type WebhookPayloadTrack$Outbound = {
   event?: string | undefined;
@@ -53,11 +55,13 @@ export type WebhookPayloadTrack$Outbound = {
 export const WebhookPayloadTrack$outboundSchema: z.ZodMiniType<
   WebhookPayloadTrack$Outbound,
   WebhookPayloadTrack
-> = z.object({
-  event: z.optional(WebhookEventTypeEnum$outboundSchema),
-  test: z.optional(z.boolean()),
-  data: z.optional(Track$outboundSchema),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    event: z.optional(WebhookEventTypeEnum$outboundSchema),
+    test: z.optional(z.boolean()),
+    data: z.optional(Track$outboundSchema),
+  })
+);
 
 export function webhookPayloadTrackToJSON(
   webhookPayloadTrack: WebhookPayloadTrack,

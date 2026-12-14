@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -98,10 +98,7 @@ export type CustomsDeclaration = {
    */
   certify: boolean;
   /**
-   * Name of the person who created the customs declaration and is responsible for the validity of all
-   *
-   * @remarks
-   * information provided.
+   * Name of the person who created the customs declaration and is responsible for the validity of all information provided.
    */
   certifySigner: string;
   commercialInvoice?: boolean | undefined;
@@ -153,10 +150,7 @@ export type CustomsDeclaration = {
    */
   license?: string | undefined;
   /**
-   * A string of up to 100 characters that can be filled with any additional information you
-   *
-   * @remarks
-   * want to attach to the object.
+   * A string of up to 100 characters that can be filled with any additional information you want to attach to the object.
    */
   metadata?: string | undefined;
   /**
@@ -164,12 +158,7 @@ export type CustomsDeclaration = {
    */
   notes?: string | undefined;
   /**
-   * Indicates the shipment goes to a business (B2B) rather than a consumer. Newly created
-   *
-   * @remarks
-   * declarations default to false when the field is not provided; declarations created before
-   * the field existed return null, which is treated as false. When true, EU product
-   * identifiers are not required on the customs items.
+   * Indicates the shipment goes to a business (B2B) rather than a consumer. Newly created declarations default to false when the field is not provided; declarations created before the field existed return null, which is treated as false. When true, EU product identifiers are not required on the customs items.
    */
   recipientIsBusiness: boolean;
   /**
@@ -184,10 +173,9 @@ export type CustomsDeclaration = {
    */
   contentsType: string;
   /**
-   * EEL / PFC type of the shipment. For most shipments from the US to CA, `NOEEI_30_36` is applicable; for most
+   * EEL / PFC type of the shipment. For most shipments from the US to CA, `NOEEI_30_36` is applicable; for most other shipments from the US, `NOEEI_30_37_a` is applicable.
    *
    * @remarks
-   * other shipments from the US, `NOEEI_30_37_a` is applicable.
    * Allowed values available [here](/shippoapi/public-api/customs-declaration-eelpfc)
    */
   eelPfc?: string | undefined;
@@ -250,17 +238,19 @@ export type CustomsDeclaration = {
 /** @internal */
 export const CustomsDeclarationType$inboundSchema: z.ZodMiniEnum<
   typeof CustomsDeclarationType
-> = z.enum(CustomsDeclarationType);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(CustomsDeclarationType));
 
 /** @internal */
 export const CustomsDeclarationAddress$inboundSchema: z.ZodMiniType<
   CustomsDeclarationAddress,
   unknown
-> = z.object({
-  name: z.optional(z.string()),
-  zip: z.optional(z.string()),
-  country: z.optional(z.string()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    name: z.optional(z.string()),
+    zip: z.optional(z.string()),
+    country: z.optional(z.string()),
+  })
+);
 
 export function customsDeclarationAddressFromJSON(
   jsonString: string,
@@ -276,11 +266,13 @@ export function customsDeclarationAddressFromJSON(
 export const CustomsDeclarationDutiesPayor$inboundSchema: z.ZodMiniType<
   CustomsDeclarationDutiesPayor,
   unknown
-> = z.object({
-  account: z.optional(z.string()),
-  type: z.optional(CustomsDeclarationType$inboundSchema),
-  address: z.optional(z.lazy(() => CustomsDeclarationAddress$inboundSchema)),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    account: z.optional(z.string()),
+    type: z.optional(CustomsDeclarationType$inboundSchema),
+    address: z.optional(z.lazy(() => CustomsDeclarationAddress$inboundSchema)),
+  })
+);
 
 export function customsDeclarationDutiesPayorFromJSON(
   jsonString: string,
@@ -296,75 +288,77 @@ export function customsDeclarationDutiesPayorFromJSON(
 export const CustomsDeclaration$inboundSchema: z.ZodMiniType<
   CustomsDeclaration,
   unknown
-> = z.pipe(
-  z.object({
-    aes_itn: z.optional(z.string()),
-    b13a_filing_option: z.optional(z.string()),
-    b13a_number: z.optional(z.string()),
-    certificate: z.optional(z.string()),
-    certify: z.boolean(),
-    certify_signer: z.string(),
-    commercial_invoice: z.optional(z.boolean()),
-    contents_explanation: z.optional(z.string()),
-    disclaimer: z.optional(z.string()),
-    duties_payor: z.optional(
-      z.lazy(() => CustomsDeclarationDutiesPayor$inboundSchema),
-    ),
-    exporter_identification: z.optional(
-      CustomsExporterIdentification$inboundSchema,
-    ),
-    exporter_reference: z.optional(z.string()),
-    importer_reference: z.optional(z.string()),
-    is_vat_collected: z.optional(z.boolean()),
-    invoice: z.optional(z.string()),
-    license: z.optional(z.string()),
-    metadata: z.optional(z.string()),
-    notes: z.optional(z.string()),
-    recipient_is_business: z._default(z.boolean(), false),
-    address_importer: z.optional(z.string()),
-    contents_type: z.string(),
-    eel_pfc: z.optional(z.string()),
-    incoterm: z.optional(z.string()),
-    invoiced_charges: z.optional(CustomsInvoicedCharges$inboundSchema),
-    items: z.array(z.string()),
-    non_delivery_option: z.string(),
-    object_created: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    object_id: z.optional(z.string()),
-    object_owner: z.optional(z.string()),
-    object_state: z.optional(ObjectStateEnum$inboundSchema),
-    object_updated: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    test: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "aes_itn": "aesItn",
-      "b13a_filing_option": "b13aFilingOption",
-      "b13a_number": "b13aNumber",
-      "certify_signer": "certifySigner",
-      "commercial_invoice": "commercialInvoice",
-      "contents_explanation": "contentsExplanation",
-      "duties_payor": "dutiesPayor",
-      "exporter_identification": "exporterIdentification",
-      "exporter_reference": "exporterReference",
-      "importer_reference": "importerReference",
-      "is_vat_collected": "isVatCollected",
-      "recipient_is_business": "recipientIsBusiness",
-      "address_importer": "addressImporter",
-      "contents_type": "contentsType",
-      "eel_pfc": "eelPfc",
-      "invoiced_charges": "invoicedCharges",
-      "non_delivery_option": "nonDeliveryOption",
-      "object_created": "objectCreated",
-      "object_id": "objectId",
-      "object_owner": "objectOwner",
-      "object_state": "objectState",
-      "object_updated": "objectUpdated",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      aes_itn: z.optional(z.string()),
+      b13a_filing_option: z.optional(z.string()),
+      b13a_number: z.optional(z.string()),
+      certificate: z.optional(z.string()),
+      certify: z.boolean(),
+      certify_signer: z.string(),
+      commercial_invoice: z.optional(z.boolean()),
+      contents_explanation: z.optional(z.string()),
+      disclaimer: z.optional(z.string()),
+      duties_payor: z.optional(
+        z.lazy(() => CustomsDeclarationDutiesPayor$inboundSchema),
+      ),
+      exporter_identification: z.optional(
+        CustomsExporterIdentification$inboundSchema,
+      ),
+      exporter_reference: z.optional(z.string()),
+      importer_reference: z.optional(z.string()),
+      is_vat_collected: z.optional(z.boolean()),
+      invoice: z.optional(z.string()),
+      license: z.optional(z.string()),
+      metadata: z.optional(z.string()),
+      notes: z.optional(z.string()),
+      recipient_is_business: z._default(z.boolean(), false),
+      address_importer: z.optional(z.string()),
+      contents_type: z.string(),
+      eel_pfc: z.optional(z.string()),
+      incoterm: z.optional(z.string()),
+      invoiced_charges: z.optional(CustomsInvoicedCharges$inboundSchema),
+      items: z.array(z.string()),
+      non_delivery_option: z.string(),
+      object_created: z.optional(
+        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
+      ),
+      object_id: z.optional(z.string()),
+      object_owner: z.optional(z.string()),
+      object_state: z.optional(ObjectStateEnum$inboundSchema),
+      object_updated: z.optional(
+        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
+      ),
+      test: z.optional(z.boolean()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "aes_itn": "aesItn",
+        "b13a_filing_option": "b13aFilingOption",
+        "b13a_number": "b13aNumber",
+        "certify_signer": "certifySigner",
+        "commercial_invoice": "commercialInvoice",
+        "contents_explanation": "contentsExplanation",
+        "duties_payor": "dutiesPayor",
+        "exporter_identification": "exporterIdentification",
+        "exporter_reference": "exporterReference",
+        "importer_reference": "importerReference",
+        "is_vat_collected": "isVatCollected",
+        "recipient_is_business": "recipientIsBusiness",
+        "address_importer": "addressImporter",
+        "contents_type": "contentsType",
+        "eel_pfc": "eelPfc",
+        "invoiced_charges": "invoicedCharges",
+        "non_delivery_option": "nonDeliveryOption",
+        "object_created": "objectCreated",
+        "object_id": "objectId",
+        "object_owner": "objectOwner",
+        "object_state": "objectState",
+        "object_updated": "objectUpdated",
+      });
+    }),
+  )
 );
 
 export function customsDeclarationFromJSON(

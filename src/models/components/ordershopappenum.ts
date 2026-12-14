@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 
 /**
@@ -39,7 +40,7 @@ export type OrderShopAppEnum = ClosedEnum<typeof OrderShopAppEnum>;
 /** @internal */
 export const OrderShopAppEnum$inboundSchema: z.ZodMiniEnum<
   typeof OrderShopAppEnum
-> = z.enum(OrderShopAppEnum);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(OrderShopAppEnum));
 /** @internal */
 export const OrderShopAppEnum$outboundSchema: z.ZodMiniEnum<
   typeof OrderShopAppEnum

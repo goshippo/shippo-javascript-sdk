@@ -4,12 +4,12 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 /**
- * An array of additional parameters for the account, such as e.g. password or token.
+ * An array of additional parameters for the account, such as password or token.
  *
  * @remarks
  * Please check the [carrier accounts tutorial](https://docs.goshippo.com/docs/carriers/carrieraccounts/) page for the parameters per carrier.
@@ -17,7 +17,7 @@ import { SDKValidationError } from "../errors/sdkvalidationerror.js";
  * In the case of masked fields, they should be handled carefully.
  *
  * Fields also must consider:
- * - Not providing a *fields* in parameters will not result in a change to any configured value
+ * - Not providing a *field* in parameters will not result in a change to any configured value
  * - Providing a value in a *masked field* with ****** (exactly 6 asterisks) will not change the configured value
  * - Providing *field* with null will clear the configured value
  * - Providing *field* with any other value will change the configured value and may affect the behavior of the account.
@@ -85,54 +85,57 @@ export type UPSConnectExistingOwnAccountParameters = {
 
 /** @internal */
 export const UPSConnectExistingOwnAccountParameters$inboundSchema:
-  z.ZodMiniType<UPSConnectExistingOwnAccountParameters, unknown> = z.pipe(
-    z.object({
-      account_number: z.string(),
-      aia_country_iso2: z.optional(z.string()),
-      billing_address_city: z.string(),
-      billing_address_country_iso2: z.string(),
-      billing_address_state: z.string(),
-      billing_address_street1: z.string(),
-      billing_address_street2: z.optional(z.string()),
-      billing_address_zip: z.string(),
-      collec_country_iso2: z.string(),
-      collec_zip: z.string(),
-      company: z.string(),
-      currency_code: z.optional(z.string()),
-      email: z.string(),
-      full_name: z.string(),
-      has_invoice: z.boolean(),
-      invoice_controlid: z.optional(z.string()),
-      invoice_date: z.optional(z.string()),
-      invoice_number: z.optional(z.string()),
-      invoice_value: z.optional(z.string()),
-      phone: z.string(),
-      title: z.string(),
-      ups_agreements: z.boolean(),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        "account_number": "accountNumber",
-        "aia_country_iso2": "aiaCountryIso2",
-        "billing_address_city": "billingAddressCity",
-        "billing_address_country_iso2": "billingAddressCountryIso2",
-        "billing_address_state": "billingAddressState",
-        "billing_address_street1": "billingAddressStreet1",
-        "billing_address_street2": "billingAddressStreet2",
-        "billing_address_zip": "billingAddressZip",
-        "collec_country_iso2": "collecCountryIso2",
-        "collec_zip": "collecZip",
-        "currency_code": "currencyCode",
-        "full_name": "fullName",
-        "has_invoice": "hasInvoice",
-        "invoice_controlid": "invoiceControlid",
-        "invoice_date": "invoiceDate",
-        "invoice_number": "invoiceNumber",
-        "invoice_value": "invoiceValue",
-        "ups_agreements": "upsAgreements",
-      });
-    }),
-  );
+  z.ZodMiniType<UPSConnectExistingOwnAccountParameters, unknown> =
+    /* @__PURE__ */ lazySchema$(() =>
+      z.pipe(
+        z.object({
+          account_number: z.string(),
+          aia_country_iso2: z.optional(z.string()),
+          billing_address_city: z.string(),
+          billing_address_country_iso2: z.string(),
+          billing_address_state: z.string(),
+          billing_address_street1: z.string(),
+          billing_address_street2: z.optional(z.string()),
+          billing_address_zip: z.string(),
+          collec_country_iso2: z.string(),
+          collec_zip: z.string(),
+          company: z.string(),
+          currency_code: z.optional(z.string()),
+          email: z.string(),
+          full_name: z.string(),
+          has_invoice: z.boolean(),
+          invoice_controlid: z.optional(z.string()),
+          invoice_date: z.optional(z.string()),
+          invoice_number: z.optional(z.string()),
+          invoice_value: z.optional(z.string()),
+          phone: z.string(),
+          title: z.string(),
+          ups_agreements: z.boolean(),
+        }),
+        z.transform((v) => {
+          return remap$(v, {
+            "account_number": "accountNumber",
+            "aia_country_iso2": "aiaCountryIso2",
+            "billing_address_city": "billingAddressCity",
+            "billing_address_country_iso2": "billingAddressCountryIso2",
+            "billing_address_state": "billingAddressState",
+            "billing_address_street1": "billingAddressStreet1",
+            "billing_address_street2": "billingAddressStreet2",
+            "billing_address_zip": "billingAddressZip",
+            "collec_country_iso2": "collecCountryIso2",
+            "collec_zip": "collecZip",
+            "currency_code": "currencyCode",
+            "full_name": "fullName",
+            "has_invoice": "hasInvoice",
+            "invoice_controlid": "invoiceControlid",
+            "invoice_date": "invoiceDate",
+            "invoice_number": "invoiceNumber",
+            "invoice_value": "invoiceValue",
+            "ups_agreements": "upsAgreements",
+          });
+        }),
+      )
+    );
 /** @internal */
 export type UPSConnectExistingOwnAccountParameters$Outbound = {
   account_number: string;
@@ -164,53 +167,55 @@ export const UPSConnectExistingOwnAccountParameters$outboundSchema:
   z.ZodMiniType<
     UPSConnectExistingOwnAccountParameters$Outbound,
     UPSConnectExistingOwnAccountParameters
-  > = z.pipe(
-    z.object({
-      accountNumber: z.string(),
-      aiaCountryIso2: z.optional(z.string()),
-      billingAddressCity: z.string(),
-      billingAddressCountryIso2: z.string(),
-      billingAddressState: z.string(),
-      billingAddressStreet1: z.string(),
-      billingAddressStreet2: z.optional(z.string()),
-      billingAddressZip: z.string(),
-      collecCountryIso2: z.string(),
-      collecZip: z.string(),
-      company: z.string(),
-      currencyCode: z.optional(z.string()),
-      email: z.string(),
-      fullName: z.string(),
-      hasInvoice: z.boolean(),
-      invoiceControlid: z.optional(z.string()),
-      invoiceDate: z.optional(z.string()),
-      invoiceNumber: z.optional(z.string()),
-      invoiceValue: z.optional(z.string()),
-      phone: z.string(),
-      title: z.string(),
-      upsAgreements: z.boolean(),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        accountNumber: "account_number",
-        aiaCountryIso2: "aia_country_iso2",
-        billingAddressCity: "billing_address_city",
-        billingAddressCountryIso2: "billing_address_country_iso2",
-        billingAddressState: "billing_address_state",
-        billingAddressStreet1: "billing_address_street1",
-        billingAddressStreet2: "billing_address_street2",
-        billingAddressZip: "billing_address_zip",
-        collecCountryIso2: "collec_country_iso2",
-        collecZip: "collec_zip",
-        currencyCode: "currency_code",
-        fullName: "full_name",
-        hasInvoice: "has_invoice",
-        invoiceControlid: "invoice_controlid",
-        invoiceDate: "invoice_date",
-        invoiceNumber: "invoice_number",
-        invoiceValue: "invoice_value",
-        upsAgreements: "ups_agreements",
-      });
-    }),
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        accountNumber: z.string(),
+        aiaCountryIso2: z.optional(z.string()),
+        billingAddressCity: z.string(),
+        billingAddressCountryIso2: z.string(),
+        billingAddressState: z.string(),
+        billingAddressStreet1: z.string(),
+        billingAddressStreet2: z.optional(z.string()),
+        billingAddressZip: z.string(),
+        collecCountryIso2: z.string(),
+        collecZip: z.string(),
+        company: z.string(),
+        currencyCode: z.optional(z.string()),
+        email: z.string(),
+        fullName: z.string(),
+        hasInvoice: z.boolean(),
+        invoiceControlid: z.optional(z.string()),
+        invoiceDate: z.optional(z.string()),
+        invoiceNumber: z.optional(z.string()),
+        invoiceValue: z.optional(z.string()),
+        phone: z.string(),
+        title: z.string(),
+        upsAgreements: z.boolean(),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          accountNumber: "account_number",
+          aiaCountryIso2: "aia_country_iso2",
+          billingAddressCity: "billing_address_city",
+          billingAddressCountryIso2: "billing_address_country_iso2",
+          billingAddressState: "billing_address_state",
+          billingAddressStreet1: "billing_address_street1",
+          billingAddressStreet2: "billing_address_street2",
+          billingAddressZip: "billing_address_zip",
+          collecCountryIso2: "collec_country_iso2",
+          collecZip: "collec_zip",
+          currencyCode: "currency_code",
+          fullName: "full_name",
+          hasInvoice: "has_invoice",
+          invoiceControlid: "invoice_controlid",
+          invoiceDate: "invoice_date",
+          invoiceNumber: "invoice_number",
+          invoiceValue: "invoice_value",
+          upsAgreements: "ups_agreements",
+        });
+      }),
+    )
   );
 
 export function upsConnectExistingOwnAccountParametersToJSON(

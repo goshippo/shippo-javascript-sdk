@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type CarrierAccountDpdDeCreateRequestParameters = {};
 
@@ -19,7 +20,7 @@ export const CarrierAccountDpdDeCreateRequestParameters$outboundSchema:
   z.ZodMiniType<
     CarrierAccountDpdDeCreateRequestParameters$Outbound,
     CarrierAccountDpdDeCreateRequestParameters
-  > = z.object({});
+  > = /* @__PURE__ */ lazySchema$(() => z.object({}));
 
 export function carrierAccountDpdDeCreateRequestParametersToJSON(
   carrierAccountDpdDeCreateRequestParameters:
@@ -42,12 +43,14 @@ export type CarrierAccountDpdDeCreateRequest$Outbound = {
 export const CarrierAccountDpdDeCreateRequest$outboundSchema: z.ZodMiniType<
   CarrierAccountDpdDeCreateRequest$Outbound,
   CarrierAccountDpdDeCreateRequest
-> = z.object({
-  carrier: z.literal("dpd_de"),
-  parameters: z.lazy(() =>
-    CarrierAccountDpdDeCreateRequestParameters$outboundSchema
-  ),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    carrier: z.literal("dpd_de"),
+    parameters: z.lazy(() =>
+      CarrierAccountDpdDeCreateRequestParameters$outboundSchema
+    ),
+  })
+);
 
 export function carrierAccountDpdDeCreateRequestToJSON(
   carrierAccountDpdDeCreateRequest: CarrierAccountDpdDeCreateRequest,

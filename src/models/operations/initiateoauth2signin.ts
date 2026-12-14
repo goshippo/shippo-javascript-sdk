@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -13,6 +13,10 @@ export type InitiateOauth2SigninGlobals = {
    * Optional string used to pick a non-default API version to use. See our [API version](https://docs.goshippo.com/docs/api_concepts/apiversioning/) guide.
    */
   shippoApiVersion?: string | undefined;
+  /**
+   * Optional. The object ID of a Managed Shippo Account. Platform accounts set this to make the request on behalf of one of their managed accounts. See the [Platform accounts guide](https://docs.goshippo.com/platform-accounts/platform-using-accounts).
+   */
+  shippoAccountId?: string | undefined;
 };
 
 export type InitiateOauth2SigninRequest = {
@@ -45,18 +49,20 @@ export type InitiateOauth2SigninRequest$Outbound = {
 export const InitiateOauth2SigninRequest$outboundSchema: z.ZodMiniType<
   InitiateOauth2SigninRequest$Outbound,
   InitiateOauth2SigninRequest
-> = z.pipe(
-  z.object({
-    carrierAccountObjectId: z.string(),
-    redirectUri: z.string(),
-    state: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      carrierAccountObjectId: "CarrierAccountObjectId",
-      redirectUri: "redirect_uri",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      carrierAccountObjectId: z.string(),
+      redirectUri: z.string(),
+      state: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        carrierAccountObjectId: "CarrierAccountObjectId",
+        redirectUri: "redirect_uri",
+      });
+    }),
+  )
 );
 
 export function initiateOauth2SigninRequestToJSON(
@@ -73,15 +79,17 @@ export function initiateOauth2SigninRequestToJSON(
 export const InitiateOauth2SigninResponse$inboundSchema: z.ZodMiniType<
   InitiateOauth2SigninResponse,
   unknown
-> = z.pipe(
-  z.object({
-    Headers: z._default(z.record(z.string(), z.array(z.string())), {}),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "Headers": "headers",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      Headers: z._default(z.record(z.string(), z.array(z.string())), {}),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "Headers": "headers",
+      });
+    }),
+  )
 );
 
 export function initiateOauth2SigninResponseFromJSON(

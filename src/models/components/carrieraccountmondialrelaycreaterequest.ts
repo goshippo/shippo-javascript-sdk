@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type CarrierAccountMondialRelayCreateRequestParameters = {};
 
@@ -19,7 +20,7 @@ export const CarrierAccountMondialRelayCreateRequestParameters$outboundSchema:
   z.ZodMiniType<
     CarrierAccountMondialRelayCreateRequestParameters$Outbound,
     CarrierAccountMondialRelayCreateRequestParameters
-  > = z.object({});
+  > = /* @__PURE__ */ lazySchema$(() => z.object({}));
 
 export function carrierAccountMondialRelayCreateRequestParametersToJSON(
   carrierAccountMondialRelayCreateRequestParameters:
@@ -43,12 +44,14 @@ export const CarrierAccountMondialRelayCreateRequest$outboundSchema:
   z.ZodMiniType<
     CarrierAccountMondialRelayCreateRequest$Outbound,
     CarrierAccountMondialRelayCreateRequest
-  > = z.object({
-    carrier: z.literal("mondial_relay"),
-    parameters: z.lazy(() =>
-      CarrierAccountMondialRelayCreateRequestParameters$outboundSchema
-    ),
-  });
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      carrier: z.literal("mondial_relay"),
+      parameters: z.lazy(() =>
+        CarrierAccountMondialRelayCreateRequestParameters$outboundSchema
+      ),
+    })
+  );
 
 export function carrierAccountMondialRelayCreateRequestToJSON(
   carrierAccountMondialRelayCreateRequest:

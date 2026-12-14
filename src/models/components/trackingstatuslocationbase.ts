@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -18,12 +18,14 @@ export type TrackingStatusLocationBase = {
 export const TrackingStatusLocationBase$inboundSchema: z.ZodMiniType<
   TrackingStatusLocationBase,
   unknown
-> = z.object({
-  city: z.optional(z.string()),
-  country: z.optional(z.string()),
-  state: z.optional(z.string()),
-  zip: z.optional(z.string()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    city: z.optional(z.string()),
+    country: z.optional(z.string()),
+    state: z.optional(z.string()),
+    zip: z.optional(z.string()),
+  })
+);
 /** @internal */
 export type TrackingStatusLocationBase$Outbound = {
   city?: string | undefined;
@@ -36,12 +38,14 @@ export type TrackingStatusLocationBase$Outbound = {
 export const TrackingStatusLocationBase$outboundSchema: z.ZodMiniType<
   TrackingStatusLocationBase$Outbound,
   TrackingStatusLocationBase
-> = z.object({
-  city: z.optional(z.string()),
-  country: z.optional(z.string()),
-  state: z.optional(z.string()),
-  zip: z.optional(z.string()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    city: z.optional(z.string()),
+    country: z.optional(z.string()),
+    state: z.optional(z.string()),
+    zip: z.optional(z.string()),
+  })
+);
 
 export function trackingStatusLocationBaseToJSON(
   trackingStatusLocationBase: TrackingStatusLocationBase,

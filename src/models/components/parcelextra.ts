@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -60,21 +60,23 @@ export type ParcelExtra = {
 };
 
 /** @internal */
-export const ParcelExtra$inboundSchema: z.ZodMiniType<ParcelExtra, unknown> = z
-  .pipe(
-    z.object({
-      COD: z.optional(Cod$inboundSchema),
-      insurance: z.optional(ParcelInsurance$inboundSchema),
-      reference_1: z.optional(z.string()),
-      reference_2: z.optional(z.string()),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        "COD": "cod",
-        "reference_1": "reference1",
-        "reference_2": "reference2",
-      });
-    }),
+export const ParcelExtra$inboundSchema: z.ZodMiniType<ParcelExtra, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        COD: z.optional(Cod$inboundSchema),
+        insurance: z.optional(ParcelInsurance$inboundSchema),
+        reference_1: z.optional(z.string()),
+        reference_2: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "COD": "cod",
+          "reference_1": "reference1",
+          "reference_2": "reference2",
+        });
+      }),
+    )
   );
 /** @internal */
 export type ParcelExtra$Outbound = {
@@ -88,20 +90,22 @@ export type ParcelExtra$Outbound = {
 export const ParcelExtra$outboundSchema: z.ZodMiniType<
   ParcelExtra$Outbound,
   ParcelExtra
-> = z.pipe(
-  z.object({
-    cod: z.optional(Cod$outboundSchema),
-    insurance: z.optional(ParcelInsurance$outboundSchema),
-    reference1: z.optional(z.string()),
-    reference2: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      cod: "COD",
-      reference1: "reference_1",
-      reference2: "reference_2",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      cod: z.optional(Cod$outboundSchema),
+      insurance: z.optional(ParcelInsurance$outboundSchema),
+      reference1: z.optional(z.string()),
+      reference2: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        cod: "COD",
+        reference1: "reference_1",
+        reference2: "reference_2",
+      });
+    }),
+  )
 );
 
 export function parcelExtraToJSON(parcelExtra: ParcelExtra): string {

@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -27,22 +27,18 @@ export type CarrierAccountParameters =
 
 export type CarrierAccount = {
   /**
-   * Unique identifier of the account. Please check the [carrier accounts tutorial](https://docs.goshippo.com/docs/carriers/carrieraccounts/)
+   * Unique identifier of the account. Please check the [carrier accounts tutorial](https://docs.goshippo.com/docs/carriers/carrieraccounts/) page for the `account_id` per carrier.
    *
    * @remarks
-   * page for the `account_id` per carrier.
    * To protect account information, this field will be masked in any API response.
    */
   accountId: string;
   /**
-   * Determines whether the account is active. When creating a shipment, if no `carrier_accounts` are explicitly
-   *
-   * @remarks
-   * passed Shippo will query all carrier accounts that have this field set. By default, this is set to True.
+   * Determines whether the account is active. When creating a shipment, if no `carrier_accounts` are explicitly passed Shippo will query all carrier accounts that have this field set. By default, this is set to True.
    */
   active?: boolean | undefined;
   /**
-   * Carrier token, see [Carriers](/shippoapi/public-api/carriers)
+   * Carrier token, see [Carriers](/shippoapi/public-api/carriers).
    *
    * @remarks
    * Please check the [carrier accounts tutorial](https://docs.goshippo.com/docs/carriers/carrieraccounts/) page for all supported carriers.
@@ -78,11 +74,13 @@ export type CarrierAccount = {
 export const CarrierAccountParameters$inboundSchema: z.ZodMiniType<
   CarrierAccountParameters,
   unknown
-> = z.union([
-  UPSConnectExistingOwnAccountParameters$inboundSchema,
-  FedExConnectExistingOwnAccountParameters$inboundSchema,
-  z.record(z.string(), z.any()),
-]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([
+    UPSConnectExistingOwnAccountParameters$inboundSchema,
+    FedExConnectExistingOwnAccountParameters$inboundSchema,
+    z.record(z.string(), z.any()),
+  ])
+);
 
 export function carrierAccountParametersFromJSON(
   jsonString: string,
@@ -98,38 +96,40 @@ export function carrierAccountParametersFromJSON(
 export const CarrierAccount$inboundSchema: z.ZodMiniType<
   CarrierAccount,
   unknown
-> = z.pipe(
-  z.object({
-    account_id: z.string(),
-    active: z.optional(z.boolean()),
-    carrier: z.string(),
-    parameters: z.optional(
-      z.union([
-        UPSConnectExistingOwnAccountParameters$inboundSchema,
-        FedExConnectExistingOwnAccountParameters$inboundSchema,
-        z.record(z.string(), z.any()),
-      ]),
-    ),
-    carrier_name: z.optional(z.any()),
-    is_shippo_account: z.optional(z.boolean()),
-    metadata: z.optional(z.string()),
-    object_id: z.optional(z.string()),
-    object_owner: z.optional(z.string()),
-    service_levels: z.optional(
-      z.array(CarrierAccountServiceLevel$inboundSchema),
-    ),
-    test: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "account_id": "accountId",
-      "carrier_name": "carrierName",
-      "is_shippo_account": "isShippoAccount",
-      "object_id": "objectId",
-      "object_owner": "objectOwner",
-      "service_levels": "serviceLevels",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      account_id: z.string(),
+      active: z.optional(z.boolean()),
+      carrier: z.string(),
+      parameters: z.optional(
+        z.union([
+          UPSConnectExistingOwnAccountParameters$inboundSchema,
+          FedExConnectExistingOwnAccountParameters$inboundSchema,
+          z.record(z.string(), z.any()),
+        ]),
+      ),
+      carrier_name: z.optional(z.any()),
+      is_shippo_account: z.optional(z.boolean()),
+      metadata: z.optional(z.string()),
+      object_id: z.optional(z.string()),
+      object_owner: z.optional(z.string()),
+      service_levels: z.optional(
+        z.array(CarrierAccountServiceLevel$inboundSchema),
+      ),
+      test: z.optional(z.boolean()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "account_id": "accountId",
+        "carrier_name": "carrierName",
+        "is_shippo_account": "isShippoAccount",
+        "object_id": "objectId",
+        "object_owner": "objectOwner",
+        "service_levels": "serviceLevels",
+      });
+    }),
+  )
 );
 
 export function carrierAccountFromJSON(

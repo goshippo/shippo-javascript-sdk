@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -37,10 +37,7 @@ export type Pickup = {
    */
   location: Location;
   /**
-   * A string of up to 100 characters that can be filled with any additional information you
-   *
-   * @remarks
-   * want to attach to the object.
+   * A string of up to 100 characters that can be filled with any additional information you want to attach to the object.
    */
   metadata?: string | undefined;
   /**
@@ -121,56 +118,65 @@ export type Pickup = {
 };
 
 /** @internal */
-export const PickupStatus$inboundSchema: z.ZodMiniEnum<typeof PickupStatus> = z
-  .enum(PickupStatus);
+export const PickupStatus$inboundSchema: z.ZodMiniEnum<typeof PickupStatus> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(PickupStatus));
 
 /** @internal */
-export const Pickup$inboundSchema: z.ZodMiniType<Pickup, unknown> = z.pipe(
-  z.object({
-    carrier_account: z.string(),
-    location: Location$inboundSchema,
-    metadata: z.optional(z.string()),
-    requested_end_time: z.pipe(
-      z.iso.datetime({ offset: true }),
-      z.transform(v => new Date(v)),
-    ),
-    requested_start_time: z.pipe(
-      z.iso.datetime({ offset: true }),
-      z.transform(v => new Date(v)),
-    ),
-    transactions: z.array(z.string()),
-    object_created: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    object_id: z.optional(z.string()),
-    object_updated: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    confirmed_start_time: z.optional(z.string()),
-    confirmed_end_time: z.optional(z.string()),
-    cancel_by_time: z.optional(z.string()),
-    status: z.optional(PickupStatus$inboundSchema),
-    confirmation_code: z.optional(z.string()),
-    timezone: z.optional(z.string()),
-    messages: z.optional(z.array(z.string())),
-    is_test: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "carrier_account": "carrierAccount",
-      "requested_end_time": "requestedEndTime",
-      "requested_start_time": "requestedStartTime",
-      "object_created": "objectCreated",
-      "object_id": "objectId",
-      "object_updated": "objectUpdated",
-      "confirmed_start_time": "confirmedStartTime",
-      "confirmed_end_time": "confirmedEndTime",
-      "cancel_by_time": "cancelByTime",
-      "confirmation_code": "confirmationCode",
-      "is_test": "isTest",
-    });
-  }),
-);
+export const Pickup$inboundSchema: z.ZodMiniType<Pickup, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        carrier_account: z.string(),
+        location: Location$inboundSchema,
+        metadata: z.optional(z.string()),
+        requested_end_time: z.pipe(
+          z.iso.datetime({ offset: true }),
+          z.transform(v => new Date(v)),
+        ),
+        requested_start_time: z.pipe(
+          z.iso.datetime({ offset: true }),
+          z.transform(v => new Date(v)),
+        ),
+        transactions: z.array(z.string()),
+        object_created: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        object_id: z.optional(z.string()),
+        object_updated: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        confirmed_start_time: z.optional(z.string()),
+        confirmed_end_time: z.optional(z.string()),
+        cancel_by_time: z.optional(z.string()),
+        status: z.optional(PickupStatus$inboundSchema),
+        confirmation_code: z.optional(z.string()),
+        timezone: z.optional(z.string()),
+        messages: z.optional(z.array(z.string())),
+        is_test: z.optional(z.boolean()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "carrier_account": "carrierAccount",
+          "requested_end_time": "requestedEndTime",
+          "requested_start_time": "requestedStartTime",
+          "object_created": "objectCreated",
+          "object_id": "objectId",
+          "object_updated": "objectUpdated",
+          "confirmed_start_time": "confirmedStartTime",
+          "confirmed_end_time": "confirmedEndTime",
+          "cancel_by_time": "cancelByTime",
+          "confirmation_code": "confirmationCode",
+          "is_test": "isTest",
+        });
+      }),
+    )
+  );
 
 export function pickupFromJSON(
   jsonString: string,

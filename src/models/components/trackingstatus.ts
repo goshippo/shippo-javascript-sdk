@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -58,34 +58,36 @@ export type TrackingStatus = {
 export const TrackingStatus$inboundSchema: z.ZodMiniType<
   TrackingStatus,
   unknown
-> = z.pipe(
-  z.object({
-    location: z.optional(TrackingStatusLocationBase$inboundSchema),
-    object_created: z.pipe(
-      z.iso.datetime({ offset: true }),
-      z.transform(v => new Date(v)),
-    ),
-    object_id: z.string(),
-    object_updated: z.pipe(
-      z.iso.datetime({ offset: true }),
-      z.transform(v => new Date(v)),
-    ),
-    status: TrackingStatusEnum$inboundSchema,
-    substatus: z.optional(TrackingStatusSubstatus$inboundSchema),
-    status_date: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    status_details: z.string(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "object_created": "objectCreated",
-      "object_id": "objectId",
-      "object_updated": "objectUpdated",
-      "status_date": "statusDate",
-      "status_details": "statusDetails",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      location: z.optional(TrackingStatusLocationBase$inboundSchema),
+      object_created: z.pipe(
+        z.iso.datetime({ offset: true }),
+        z.transform(v => new Date(v)),
+      ),
+      object_id: z.string(),
+      object_updated: z.pipe(
+        z.iso.datetime({ offset: true }),
+        z.transform(v => new Date(v)),
+      ),
+      status: TrackingStatusEnum$inboundSchema,
+      substatus: z.optional(TrackingStatusSubstatus$inboundSchema),
+      status_date: z.optional(
+        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
+      ),
+      status_details: z.string(),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "object_created": "objectCreated",
+        "object_id": "objectId",
+        "object_updated": "objectUpdated",
+        "status_date": "statusDate",
+        "status_details": "statusDetails",
+      });
+    }),
+  )
 );
 /** @internal */
 export type TrackingStatus$Outbound = {
@@ -103,26 +105,30 @@ export type TrackingStatus$Outbound = {
 export const TrackingStatus$outboundSchema: z.ZodMiniType<
   TrackingStatus$Outbound,
   TrackingStatus
-> = z.pipe(
-  z.object({
-    location: z.optional(TrackingStatusLocationBase$outboundSchema),
-    objectCreated: z.pipe(z.date(), z.transform(v => v.toISOString())),
-    objectId: z.string(),
-    objectUpdated: z.pipe(z.date(), z.transform(v => v.toISOString())),
-    status: TrackingStatusEnum$outboundSchema,
-    substatus: z.optional(TrackingStatusSubstatus$outboundSchema),
-    statusDate: z.optional(z.pipe(z.date(), z.transform(v => v.toISOString()))),
-    statusDetails: z.string(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      objectCreated: "object_created",
-      objectId: "object_id",
-      objectUpdated: "object_updated",
-      statusDate: "status_date",
-      statusDetails: "status_details",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      location: z.optional(TrackingStatusLocationBase$outboundSchema),
+      objectCreated: z.pipe(z.date(), z.transform(v => v.toISOString())),
+      objectId: z.string(),
+      objectUpdated: z.pipe(z.date(), z.transform(v => v.toISOString())),
+      status: TrackingStatusEnum$outboundSchema,
+      substatus: z.optional(TrackingStatusSubstatus$outboundSchema),
+      statusDate: z.optional(
+        z.pipe(z.date(), z.transform(v => v.toISOString())),
+      ),
+      statusDetails: z.string(),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        objectCreated: "object_created",
+        objectId: "object_id",
+        objectUpdated: "object_updated",
+        statusDate: "status_date",
+        statusDetails: "status_details",
+      });
+    }),
+  )
 );
 
 export function trackingStatusToJSON(trackingStatus: TrackingStatus): string {

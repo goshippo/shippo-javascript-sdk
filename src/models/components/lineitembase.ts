@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   WeightUnitEnum,
   WeightUnitEnum$outboundSchema,
@@ -27,11 +28,7 @@ export type LineItemBase = {
    */
   maxDeliveryTime?: Date | undefined;
   /**
-   * The date and time this item needs to be fulfilled by, i.e. by when the shipping label needs to be
-   *
-   * @remarks
-   * created and handed over to the carrier. This value is used by some platforms such as eBay to measure
-   * a seller's handling time and performance. It will be displayed in the Shippo dashboard.
+   * The date and time this item needs to be fulfilled by, i.e. by when the shipping label needs to be created and handed over to the carrier. This value is used by some platforms such as eBay to measure a seller's handling time and performance. It will be displayed in the Shippo dashboard.
    */
   maxShipTime?: Date | undefined;
   /**
@@ -59,10 +56,7 @@ export type LineItemBase = {
    */
   variantTitle?: string | undefined;
   /**
-   * Total weight of this/these item(s). Instead of specifying the weight of all items,
-   *
-   * @remarks
-   * you can also set the `total_weight` value of the order object.
+   * Total weight of this/these item(s). Instead of specifying the weight of all items, you can also set the `total_weight` value of the order object.
    */
   weight?: string | undefined;
   /**
@@ -90,34 +84,36 @@ export type LineItemBase$Outbound = {
 export const LineItemBase$outboundSchema: z.ZodMiniType<
   LineItemBase$Outbound,
   LineItemBase
-> = z.pipe(
-  z.object({
-    currency: z.optional(z.string()),
-    manufactureCountry: z.optional(z.string()),
-    maxDeliveryTime: z.optional(
-      z.pipe(z.date(), z.transform(v => v.toISOString())),
-    ),
-    maxShipTime: z.optional(
-      z.pipe(z.date(), z.transform(v => v.toISOString())),
-    ),
-    quantity: z.optional(z.int()),
-    sku: z.optional(z.string()),
-    title: z.optional(z.string()),
-    totalPrice: z.optional(z.string()),
-    variantTitle: z.optional(z.string()),
-    weight: z.optional(z.string()),
-    weightUnit: z.optional(WeightUnitEnum$outboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      manufactureCountry: "manufacture_country",
-      maxDeliveryTime: "max_delivery_time",
-      maxShipTime: "max_ship_time",
-      totalPrice: "total_price",
-      variantTitle: "variant_title",
-      weightUnit: "weight_unit",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      currency: z.optional(z.string()),
+      manufactureCountry: z.optional(z.string()),
+      maxDeliveryTime: z.optional(
+        z.pipe(z.date(), z.transform(v => v.toISOString())),
+      ),
+      maxShipTime: z.optional(
+        z.pipe(z.date(), z.transform(v => v.toISOString())),
+      ),
+      quantity: z.optional(z.int()),
+      sku: z.optional(z.string()),
+      title: z.optional(z.string()),
+      totalPrice: z.optional(z.string()),
+      variantTitle: z.optional(z.string()),
+      weight: z.optional(z.string()),
+      weightUnit: z.optional(WeightUnitEnum$outboundSchema),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        manufactureCountry: "manufacture_country",
+        maxDeliveryTime: "max_delivery_time",
+        maxShipTime: "max_ship_time",
+        totalPrice: "total_price",
+        variantTitle: "variant_title",
+        weightUnit: "weight_unit",
+      });
+    }),
+  )
 );
 
 export function lineItemBaseToJSON(lineItemBase: LineItemBase): string {

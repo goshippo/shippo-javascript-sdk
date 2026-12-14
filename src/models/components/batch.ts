@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -59,23 +59,18 @@ export type Batch = {
    * ID of the Carrier Account object to use as the default for all shipments in this Batch.
    *
    * @remarks
-   * The carrier account can be changed on a per-shipment basis by changing the carrier_account in the
-   * corresponding BatchShipment object.
+   * The carrier account can be changed on a per-shipment basis by changing the carrier_account in the corresponding BatchShipment object.
    */
   defaultCarrierAccount: string;
   /**
    * Token of the service level to use as the default for all shipments in this Batch.
    *
    * @remarks
-   * The servicelevel can be changed on a per-shipment basis by changing the servicelevel_token in the
-   * corresponding BatchShipment object. [Servicelevel tokens can be found here.](/shippoapi/public-api/service-levels)
+   * The servicelevel can be changed on a per-shipment basis by changing the servicelevel_token in the corresponding BatchShipment object. [Servicelevel tokens can be found here.](/shippoapi/public-api/service-levels)
    */
   defaultServicelevelToken: string;
   /**
-   * Print format of the [label](https://docs.goshippo.com/docs/shipments/shippinglabelsizes/). If empty, will use the default format set from
-   *
-   * @remarks
-   * [the Shippo dashboard.](https://apps.goshippo.com/settings/labels)
+   * Print format of the [label](https://docs.goshippo.com/docs/shipments/shippinglabelsizes/). If empty, will use the default format set from [the Shippo dashboard.](https://apps.goshippo.com/settings/labels)
    */
   labelFiletype?: LabelFileTypeEnum | undefined;
   /**
@@ -84,7 +79,17 @@ export type Batch = {
   metadata?: string | undefined;
   batchShipments: BatchShipmentPaginatedList;
   /**
-   * An array of URLs each pointing to a merged file of 100 labels each
+   * An array of URLs each pointing to a merged file of 100 labels each.
+   *
+   * @remarks
+   * Each file is a PDF file or a ZIP file. The `label_filetype` of the batch and the label formats in the batch set the file type.
+   * The file extension in the URL path (`.pdf` or `.zip`) gives the file type.
+   *
+   * Each URL expires. The `Expires` query parameter gives the expiration time as a Unix timestamp in seconds.
+   * Before you download a file, compare `Expires` with the current time.
+   * If `Expires` is in the past, read the `object_created` value of the batch.
+   * If `object_created` is more than one year ago, the file is no longer available. Do not call `GET /batches/{BatchId}`.
+   * If `object_created` is less than one year ago, call `GET /batches/{BatchId}` to get new `label_url` values.
    */
   labelUrl: Array<string>;
   /**
@@ -124,21 +129,23 @@ export type Batch = {
 export const ObjectResults$inboundSchema: z.ZodMiniType<
   ObjectResults,
   unknown
-> = z.pipe(
-  z.object({
-    creation_failed: z.int(),
-    creation_succeeded: z.int(),
-    purchase_failed: z.int(),
-    purchase_succeeded: z.int(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "creation_failed": "creationFailed",
-      "creation_succeeded": "creationSucceeded",
-      "purchase_failed": "purchaseFailed",
-      "purchase_succeeded": "purchaseSucceeded",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      creation_failed: z.int(),
+      creation_succeeded: z.int(),
+      purchase_failed: z.int(),
+      purchase_succeeded: z.int(),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "creation_failed": "creationFailed",
+        "creation_succeeded": "creationSucceeded",
+        "purchase_failed": "purchaseFailed",
+        "purchase_succeeded": "purchaseSucceeded",
+      });
+    }),
+  )
 );
 
 export function objectResultsFromJSON(
@@ -152,41 +159,44 @@ export function objectResultsFromJSON(
 }
 
 /** @internal */
-export const BatchStatus$inboundSchema: z.ZodMiniEnum<typeof BatchStatus> = z
-  .enum(BatchStatus);
+export const BatchStatus$inboundSchema: z.ZodMiniEnum<typeof BatchStatus> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(BatchStatus));
 
 /** @internal */
-export const Batch$inboundSchema: z.ZodMiniType<Batch, unknown> = z.pipe(
-  z.object({
-    default_carrier_account: z.string(),
-    default_servicelevel_token: z.string(),
-    label_filetype: z.optional(LabelFileTypeEnum$inboundSchema),
-    metadata: z.optional(z.string()),
-    batch_shipments: BatchShipmentPaginatedList$inboundSchema,
-    label_url: z.array(z.string()),
-    object_created: z.string(),
-    object_id: z.string(),
-    object_owner: z.string(),
-    object_results: z.lazy(() => ObjectResults$inboundSchema),
-    object_updated: z.string(),
-    status: BatchStatus$inboundSchema,
-    test: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "default_carrier_account": "defaultCarrierAccount",
-      "default_servicelevel_token": "defaultServicelevelToken",
-      "label_filetype": "labelFiletype",
-      "batch_shipments": "batchShipments",
-      "label_url": "labelUrl",
-      "object_created": "objectCreated",
-      "object_id": "objectId",
-      "object_owner": "objectOwner",
-      "object_results": "objectResults",
-      "object_updated": "objectUpdated",
-    });
-  }),
-);
+export const Batch$inboundSchema: z.ZodMiniType<Batch, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        default_carrier_account: z.string(),
+        default_servicelevel_token: z.string(),
+        label_filetype: z.optional(LabelFileTypeEnum$inboundSchema),
+        metadata: z.optional(z.string()),
+        batch_shipments: BatchShipmentPaginatedList$inboundSchema,
+        label_url: z.array(z.string()),
+        object_created: z.string(),
+        object_id: z.string(),
+        object_owner: z.string(),
+        object_results: z.lazy(() => ObjectResults$inboundSchema),
+        object_updated: z.string(),
+        status: BatchStatus$inboundSchema,
+        test: z.optional(z.boolean()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "default_carrier_account": "defaultCarrierAccount",
+          "default_servicelevel_token": "defaultServicelevelToken",
+          "label_filetype": "labelFiletype",
+          "batch_shipments": "batchShipments",
+          "label_url": "labelUrl",
+          "object_created": "objectCreated",
+          "object_id": "objectId",
+          "object_owner": "objectOwner",
+          "object_results": "objectResults",
+          "object_updated": "objectUpdated",
+        });
+      }),
+    )
+  );
 
 export function batchFromJSON(
   jsonString: string,

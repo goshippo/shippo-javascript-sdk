@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -51,26 +51,30 @@ export type Billing = {
 };
 
 /** @internal */
-export const Type$inboundSchema: z.ZodMiniEnum<typeof Type> = z.enum(Type);
+export const Type$inboundSchema: z.ZodMiniEnum<typeof Type> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(Type));
 /** @internal */
 export const Type$outboundSchema: z.ZodMiniEnum<typeof Type> =
   Type$inboundSchema;
 
 /** @internal */
-export const Billing$inboundSchema: z.ZodMiniType<Billing, unknown> = z.pipe(
-  z.object({
-    account: z.optional(z.string()),
-    country: z.optional(z.string()),
-    participation_code: z.optional(z.string()),
-    type: z.optional(Type$inboundSchema),
-    zip: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "participation_code": "participationCode",
-    });
-  }),
-);
+export const Billing$inboundSchema: z.ZodMiniType<Billing, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        account: z.optional(z.string()),
+        country: z.optional(z.string()),
+        participation_code: z.optional(z.string()),
+        type: z.optional(Type$inboundSchema),
+        zip: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "participation_code": "participationCode",
+        });
+      }),
+    )
+  );
 /** @internal */
 export type Billing$Outbound = {
   account?: string | undefined;
@@ -82,19 +86,21 @@ export type Billing$Outbound = {
 
 /** @internal */
 export const Billing$outboundSchema: z.ZodMiniType<Billing$Outbound, Billing> =
-  z.pipe(
-    z.object({
-      account: z.optional(z.string()),
-      country: z.optional(z.string()),
-      participationCode: z.optional(z.string()),
-      type: z.optional(Type$outboundSchema),
-      zip: z.optional(z.string()),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        participationCode: "participation_code",
-      });
-    }),
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        account: z.optional(z.string()),
+        country: z.optional(z.string()),
+        participationCode: z.optional(z.string()),
+        type: z.optional(Type$outboundSchema),
+        zip: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          participationCode: "participation_code",
+        });
+      }),
+    )
   );
 
 export function billingToJSON(billing: Billing): string {
