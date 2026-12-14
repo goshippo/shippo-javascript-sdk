@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type RefundRequestBody = {
   async?: boolean | undefined;
@@ -19,10 +20,12 @@ export type RefundRequestBody$Outbound = {
 export const RefundRequestBody$outboundSchema: z.ZodMiniType<
   RefundRequestBody$Outbound,
   RefundRequestBody
-> = z.object({
-  async: z.optional(z.boolean()),
-  transaction: z.string(),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    async: z.optional(z.boolean()),
+    transaction: z.string(),
+  })
+);
 
 export function refundRequestBodyToJSON(
   refundRequestBody: RefundRequestBody,

@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import { ShippoAccount, ShippoAccount$inboundSchema } from "./shippoaccount.js";
@@ -18,11 +18,13 @@ export type ShippoAccountPaginatedList = {
 export const ShippoAccountPaginatedList$inboundSchema: z.ZodMiniType<
   ShippoAccountPaginatedList,
   unknown
-> = z.object({
-  next: z.optional(z.string()),
-  previous: z.optional(z.string()),
-  results: z.optional(z.array(ShippoAccount$inboundSchema)),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    next: z.optional(z.string()),
+    previous: z.optional(z.string()),
+    results: z.optional(z.array(ShippoAccount$inboundSchema)),
+  })
+);
 
 export function shippoAccountPaginatedListFromJSON(
   jsonString: string,

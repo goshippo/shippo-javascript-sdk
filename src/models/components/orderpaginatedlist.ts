@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import { Order, Order$inboundSchema } from "./order.js";
@@ -18,11 +18,13 @@ export type OrderPaginatedList = {
 export const OrderPaginatedList$inboundSchema: z.ZodMiniType<
   OrderPaginatedList,
   unknown
-> = z.object({
-  next: z.optional(z.string()),
-  previous: z.optional(z.string()),
-  results: z.optional(z.array(Order$inboundSchema)),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    next: z.optional(z.string()),
+    previous: z.optional(z.string()),
+    results: z.optional(z.array(Order$inboundSchema)),
+  })
+);
 
 export function orderPaginatedListFromJSON(
   jsonString: string,

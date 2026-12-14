@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -26,17 +26,19 @@ export type ServiceGroupAccountAndServiceLevel = {
 export const ServiceGroupAccountAndServiceLevel$inboundSchema: z.ZodMiniType<
   ServiceGroupAccountAndServiceLevel,
   unknown
-> = z.pipe(
-  z.object({
-    account_object_id: z.optional(z.string()),
-    service_level_token: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "account_object_id": "accountObjectId",
-      "service_level_token": "serviceLevelToken",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      account_object_id: z.optional(z.string()),
+      service_level_token: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "account_object_id": "accountObjectId",
+        "service_level_token": "serviceLevelToken",
+      });
+    }),
+  )
 );
 /** @internal */
 export type ServiceGroupAccountAndServiceLevel$Outbound = {
@@ -48,17 +50,19 @@ export type ServiceGroupAccountAndServiceLevel$Outbound = {
 export const ServiceGroupAccountAndServiceLevel$outboundSchema: z.ZodMiniType<
   ServiceGroupAccountAndServiceLevel$Outbound,
   ServiceGroupAccountAndServiceLevel
-> = z.pipe(
-  z.object({
-    accountObjectId: z.optional(z.string()),
-    serviceLevelToken: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      accountObjectId: "account_object_id",
-      serviceLevelToken: "service_level_token",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      accountObjectId: z.optional(z.string()),
+      serviceLevelToken: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        accountObjectId: "account_object_id",
+        serviceLevelToken: "service_level_token",
+      });
+    }),
+  )
 );
 
 export function serviceGroupAccountAndServiceLevelToJSON(

@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import * as components from "../components/index.js";
 
 export type UpdateUserParcelTemplateGlobals = {
@@ -11,6 +12,10 @@ export type UpdateUserParcelTemplateGlobals = {
    * Optional string used to pick a non-default API version to use. See our [API version](https://docs.goshippo.com/docs/api_concepts/apiversioning/) guide.
    */
   shippoApiVersion?: string | undefined;
+  /**
+   * Optional. The object ID of a Managed Shippo Account. Platform accounts set this to make the request on behalf of one of their managed accounts. See the [Platform accounts guide](https://docs.goshippo.com/platform-accounts/platform-using-accounts).
+   */
+  shippoAccountId?: string | undefined;
 };
 
 export type UpdateUserParcelTemplateRequest = {
@@ -35,19 +40,21 @@ export type UpdateUserParcelTemplateRequest$Outbound = {
 export const UpdateUserParcelTemplateRequest$outboundSchema: z.ZodMiniType<
   UpdateUserParcelTemplateRequest$Outbound,
   UpdateUserParcelTemplateRequest
-> = z.pipe(
-  z.object({
-    userParcelTemplateObjectId: z.string(),
-    userParcelTemplateUpdateRequest: z.optional(
-      components.UserParcelTemplateUpdateRequest$outboundSchema,
-    ),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      userParcelTemplateObjectId: "UserParcelTemplateObjectId",
-      userParcelTemplateUpdateRequest: "UserParcelTemplateUpdateRequest",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      userParcelTemplateObjectId: z.string(),
+      userParcelTemplateUpdateRequest: z.optional(
+        components.UserParcelTemplateUpdateRequest$outboundSchema,
+      ),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        userParcelTemplateObjectId: "UserParcelTemplateObjectId",
+        userParcelTemplateUpdateRequest: "UserParcelTemplateUpdateRequest",
+      });
+    }),
+  )
 );
 
 export function updateUserParcelTemplateRequestToJSON(

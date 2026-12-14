@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -26,27 +26,15 @@ export type CustomsItem = {
    */
   eccnEar99?: string | undefined;
   /**
-   * Marks the item as belonging to an EU-exempt product category. Exempt items do not need
-   *
-   * @remarks
-   * product identifiers on shipments that meet the EU product identifier conditions
-   * (EU destination, non-EU origin, MERCHANDISE contents, recipient not a business).
+   * Marks the item as belonging to an EU-exempt product category. Exempt items do not need product identifiers on shipments that meet the EU product identifier conditions (EU destination, non-EU origin, MERCHANDISE contents, recipient not a business).
    */
   euExemptCategory: boolean;
   /**
-   * Product identifier assigned by the manufacturer. Up to 100 characters; some carriers
-   *
-   * @remarks
-   * accept fewer and reject longer values at label purchase. Required together with
-   * `sku_code` on every non-exempt item when the shipment meets the EU product
-   * identifier conditions.
+   * Product identifier assigned by the manufacturer. Up to 100 characters; some carriers accept fewer and reject longer values at label purchase. Required together with `sku_code` on every non-exempt item when the shipment meets the EU product identifier conditions.
    */
   manufacturerCode?: string | undefined;
   /**
-   * Standardized product identifier such as a GTIN. Up to 100 characters. Never required,
-   *
-   * @remarks
-   * but recommended for EU-bound shipments when one exists.
+   * Standardized product identifier such as a GTIN. Up to 100 characters. Never required, but recommended for EU-bound shipments when one exists.
    */
   manufacturerStandardCode?: string | undefined;
   /**
@@ -54,10 +42,7 @@ export type CustomsItem = {
    */
   massUnit: WeightUnitEnum;
   /**
-   * A string of up to 100 characters that can be filled with any additional information you
-   *
-   * @remarks
-   * want to attach to the object.
+   * A string of up to 100 characters that can be filled with any additional information you want to attach to the object.
    */
   metadata?: string | undefined;
   /**
@@ -72,20 +57,15 @@ export type CustomsItem = {
    */
   originCountry: string;
   /**
-   * Quantity of this item in the shipment you send.  Must be greater than 0.
+   * Quantity of this item in the shipment you send. Must be greater than 0.
    */
   quantity: number;
   /**
-   * SKU or merchant-assigned product code of the item. Up to 100 characters; some carriers
-   *
-   * @remarks
-   * accept fewer and reject longer values at label purchase. Required together with
-   * `manufacturer_code` on every non-exempt item when the shipment meets the EU product
-   * identifier conditions; some carriers also use it outside the EU.
+   * SKU or merchant-assigned product code of the item. Up to 100 characters; some carriers accept fewer and reject longer values at label purchase. Required together with `manufacturer_code` on every non-exempt item when the shipment meets the EU product identifier conditions; some carriers also use it outside the EU.
    */
   skuCode?: string | undefined;
   /**
-   * HS code of the item, which is required by some carriers. If `tariff_number` is not provided, `hs_code` will be used.  If both `hs_code` and `tariff_number` are provided, `tariff_number` will be used. 50 character limit.
+   * HS code of the item, which is required by some carriers. If `tariff_number` is not provided, `hs_code` will be used. If both `hs_code` and `tariff_number` are provided, `tariff_number` will be used. 50 character limit.
    */
   hsCode?: string | undefined;
   /**
@@ -97,10 +77,7 @@ export type CustomsItem = {
    */
   valueAmount: string;
   /**
-   * Currency used for value_amount. The [official ISO 4217](http://www.xe.com/iso4217.php)
-   *
-   * @remarks
-   * currency codes are used, e.g.  `USD` or `EUR`.
+   * Currency used for value_amount. The [official ISO 4217](http://www.xe.com/iso4217.php) currency codes are used, e.g. `USD` or `EUR`.
    */
   valueCurrency: string;
   /**
@@ -130,56 +107,64 @@ export type CustomsItem = {
 };
 
 /** @internal */
-export const CustomsItem$inboundSchema: z.ZodMiniType<CustomsItem, unknown> = z
-  .pipe(
-    z.object({
-      description: z.string(),
-      eccn_ear99: z.optional(z.string()),
-      eu_exempt_category: z._default(z.boolean(), false),
-      manufacturer_code: z.optional(z.string()),
-      manufacturer_standard_code: z.optional(z.string()),
-      mass_unit: WeightUnitEnum$inboundSchema,
-      metadata: z.optional(z.string()),
-      net_weight: z.string(),
-      origin_country: z.string(),
-      quantity: z.int(),
-      sku_code: z.optional(z.string()),
-      hs_code: z.optional(z.string()),
-      tariff_number: z.optional(z.string()),
-      value_amount: z.string(),
-      value_currency: z.string(),
-      object_created: z.optional(
-        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-      ),
-      object_id: z.optional(z.string()),
-      object_owner: z.optional(z.string()),
-      object_state: z.optional(ObjectStateEnum$inboundSchema),
-      object_updated: z.optional(
-        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-      ),
-      test: z.optional(z.boolean()),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        "eccn_ear99": "eccnEar99",
-        "eu_exempt_category": "euExemptCategory",
-        "manufacturer_code": "manufacturerCode",
-        "manufacturer_standard_code": "manufacturerStandardCode",
-        "mass_unit": "massUnit",
-        "net_weight": "netWeight",
-        "origin_country": "originCountry",
-        "sku_code": "skuCode",
-        "hs_code": "hsCode",
-        "tariff_number": "tariffNumber",
-        "value_amount": "valueAmount",
-        "value_currency": "valueCurrency",
-        "object_created": "objectCreated",
-        "object_id": "objectId",
-        "object_owner": "objectOwner",
-        "object_state": "objectState",
-        "object_updated": "objectUpdated",
-      });
-    }),
+export const CustomsItem$inboundSchema: z.ZodMiniType<CustomsItem, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        description: z.string(),
+        eccn_ear99: z.optional(z.string()),
+        eu_exempt_category: z._default(z.boolean(), false),
+        manufacturer_code: z.optional(z.string()),
+        manufacturer_standard_code: z.optional(z.string()),
+        mass_unit: WeightUnitEnum$inboundSchema,
+        metadata: z.optional(z.string()),
+        net_weight: z.string(),
+        origin_country: z.string(),
+        quantity: z.int(),
+        sku_code: z.optional(z.string()),
+        hs_code: z.optional(z.string()),
+        tariff_number: z.optional(z.string()),
+        value_amount: z.string(),
+        value_currency: z.string(),
+        object_created: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        object_id: z.optional(z.string()),
+        object_owner: z.optional(z.string()),
+        object_state: z.optional(ObjectStateEnum$inboundSchema),
+        object_updated: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        test: z.optional(z.boolean()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "eccn_ear99": "eccnEar99",
+          "eu_exempt_category": "euExemptCategory",
+          "manufacturer_code": "manufacturerCode",
+          "manufacturer_standard_code": "manufacturerStandardCode",
+          "mass_unit": "massUnit",
+          "net_weight": "netWeight",
+          "origin_country": "originCountry",
+          "sku_code": "skuCode",
+          "hs_code": "hsCode",
+          "tariff_number": "tariffNumber",
+          "value_amount": "valueAmount",
+          "value_currency": "valueCurrency",
+          "object_created": "objectCreated",
+          "object_id": "objectId",
+          "object_owner": "objectOwner",
+          "object_state": "objectState",
+          "object_updated": "objectUpdated",
+        });
+      }),
+    )
   );
 
 export function customsItemFromJSON(

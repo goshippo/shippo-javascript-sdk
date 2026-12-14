@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import * as components from "../components/index.js";
 
 export type UpdateShippoAccountGlobals = {
@@ -35,19 +36,21 @@ export type UpdateShippoAccountRequest$Outbound = {
 export const UpdateShippoAccountRequest$outboundSchema: z.ZodMiniType<
   UpdateShippoAccountRequest$Outbound,
   UpdateShippoAccountRequest
-> = z.pipe(
-  z.object({
-    shippoAccountId: z.string(),
-    shippoAccountUpdateRequest: z.optional(
-      components.ShippoAccountUpdateRequest$outboundSchema,
-    ),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      shippoAccountId: "ShippoAccountId",
-      shippoAccountUpdateRequest: "ShippoAccountUpdateRequest",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      shippoAccountId: z.string(),
+      shippoAccountUpdateRequest: z.optional(
+        components.ShippoAccountUpdateRequest$outboundSchema,
+      ),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        shippoAccountId: "ShippoAccountId",
+        shippoAccountUpdateRequest: "ShippoAccountUpdateRequest",
+      });
+    }),
+  )
 );
 
 export function updateShippoAccountRequestToJSON(

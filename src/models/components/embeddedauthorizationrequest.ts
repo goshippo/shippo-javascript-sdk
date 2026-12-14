@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type EmbeddedAuthorizationRequest = {
   /**
@@ -20,9 +21,11 @@ export type EmbeddedAuthorizationRequest$Outbound = {
 export const EmbeddedAuthorizationRequest$outboundSchema: z.ZodMiniType<
   EmbeddedAuthorizationRequest$Outbound,
   EmbeddedAuthorizationRequest
-> = z.object({
-  scope: z.string(),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    scope: z.string(),
+  })
+);
 
 export function embeddedAuthorizationRequestToJSON(
   embeddedAuthorizationRequest: EmbeddedAuthorizationRequest,

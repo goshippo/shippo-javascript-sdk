@@ -4,17 +4,12 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 /**
- * Used for some Service Levels to link to the more "generic" version of this Service Level - for example,
- *
- * @remarks
- * if this Service Level is a variation specific to shipments to Europe("ups_saver_eu"), the "parent" is
- * the fully generic version ("ups_saver"). Helpful when displaying Service Levels to users. Has the same
- * structure of the servicelevel - "name", "token", "terms", and "extended_token", or it is otherwise null.
+ * Used for some Service Levels to link to the more "generic" version of this Service Level - for example, if this Service Level is a variation specific to shipments to Europe ("ups_saver_eu"), the "parent" is the fully generic version ("ups_saver"). Helpful when displaying Service Levels to users. Has the same structure as the servicelevel - "name", "token", "terms", and "extended_token", or it is otherwise null.
  */
 export type ServiceLevel = {
   /**
@@ -26,11 +21,9 @@ export type ServiceLevel = {
    */
   name?: string | undefined;
   /**
-   * Further clarification of the service. For FedEx, a value of `ONERATE` indicates this
+   * Further clarification of the service. For FedEx, a value of `ONERATE` indicates this rate is a FedEx One Rate variant of the same service level — it shares the same `token` as the standard-rate object but is a separate rate with its own `amount`.
    *
    * @remarks
-   * rate is a FedEx One Rate variant of the same service level — it shares the same
-   * `token` as the standard-rate object but is a separate rate with its own `amount`.
    * Standard (non-One Rate) rates have an empty string here.
    */
   terms?: string | undefined;
@@ -52,18 +45,20 @@ export type ServiceLevel = {
 
 /** @internal */
 export const ServiceLevel$inboundSchema: z.ZodMiniType<ServiceLevel, unknown> =
-  z.pipe(
-    z.object({
-      name: z.optional(z.string()),
-      terms: z.optional(z.string()),
-      token: z.optional(z.string()),
-      extended_token: z.optional(z.string()),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        "extended_token": "extendedToken",
-      });
-    }),
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        name: z.optional(z.string()),
+        terms: z.optional(z.string()),
+        token: z.optional(z.string()),
+        extended_token: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "extended_token": "extendedToken",
+        });
+      }),
+    )
   );
 /** @internal */
 export type ServiceLevel$Outbound = {
@@ -77,18 +72,20 @@ export type ServiceLevel$Outbound = {
 export const ServiceLevel$outboundSchema: z.ZodMiniType<
   ServiceLevel$Outbound,
   ServiceLevel
-> = z.pipe(
-  z.object({
-    name: z.optional(z.string()),
-    terms: z.optional(z.string()),
-    token: z.optional(z.string()),
-    extendedToken: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      extendedToken: "extended_token",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      name: z.optional(z.string()),
+      terms: z.optional(z.string()),
+      token: z.optional(z.string()),
+      extendedToken: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        extendedToken: "extended_token",
+      });
+    }),
+  )
 );
 
 export function serviceLevelToJSON(serviceLevel: ServiceLevel): string {

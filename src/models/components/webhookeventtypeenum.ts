@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 
 /**
@@ -24,7 +25,7 @@ export type WebhookEventTypeEnum = ClosedEnum<typeof WebhookEventTypeEnum>;
 /** @internal */
 export const WebhookEventTypeEnum$inboundSchema: z.ZodMiniEnum<
   typeof WebhookEventTypeEnum
-> = z.enum(WebhookEventTypeEnum);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(WebhookEventTypeEnum));
 /** @internal */
 export const WebhookEventTypeEnum$outboundSchema: z.ZodMiniEnum<
   typeof WebhookEventTypeEnum

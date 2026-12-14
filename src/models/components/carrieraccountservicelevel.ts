@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -38,17 +38,19 @@ export type CarrierAccountServiceLevel = {
 export const CarrierAccountServiceLevel$inboundSchema: z.ZodMiniType<
   CarrierAccountServiceLevel,
   unknown
-> = z.pipe(
-  z.object({
-    name: z.optional(z.string()),
-    token: z.optional(z.string()),
-    supports_return_labels: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "supports_return_labels": "supportsReturnLabels",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      name: z.optional(z.string()),
+      token: z.optional(z.string()),
+      supports_return_labels: z.optional(z.boolean()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "supports_return_labels": "supportsReturnLabels",
+      });
+    }),
+  )
 );
 
 export function carrierAccountServiceLevelFromJSON(

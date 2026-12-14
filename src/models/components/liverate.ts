@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -42,23 +42,26 @@ export type LiveRate = {
 };
 
 /** @internal */
-export const LiveRate$inboundSchema: z.ZodMiniType<LiveRate, unknown> = z.pipe(
-  z.object({
-    amount: z.optional(z.string()),
-    amount_local: z.optional(z.string()),
-    currency: z.optional(z.string()),
-    currency_local: z.optional(z.string()),
-    estimated_days: z.optional(z.int()),
-    title: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "amount_local": "amountLocal",
-      "currency_local": "currencyLocal",
-      "estimated_days": "estimatedDays",
-    });
-  }),
-);
+export const LiveRate$inboundSchema: z.ZodMiniType<LiveRate, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        amount: z.optional(z.string()),
+        amount_local: z.optional(z.string()),
+        currency: z.optional(z.string()),
+        currency_local: z.optional(z.string()),
+        estimated_days: z.optional(z.int()),
+        title: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "amount_local": "amountLocal",
+          "currency_local": "currencyLocal",
+          "estimated_days": "estimatedDays",
+        });
+      }),
+    )
+  );
 
 export function liveRateFromJSON(
   jsonString: string,

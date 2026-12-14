@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   UserParcelTemplateWithCarrierTemplateCreateRequest,
   UserParcelTemplateWithCarrierTemplateCreateRequest$Outbound,
@@ -27,10 +28,12 @@ export type UserParcelTemplateCreateRequest$Outbound =
 export const UserParcelTemplateCreateRequest$outboundSchema: z.ZodMiniType<
   UserParcelTemplateCreateRequest$Outbound,
   UserParcelTemplateCreateRequest
-> = z.union([
-  UserParcelTemplateWithoutCarrierTemplateCreateRequest$outboundSchema,
-  UserParcelTemplateWithCarrierTemplateCreateRequest$outboundSchema,
-]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([
+    UserParcelTemplateWithoutCarrierTemplateCreateRequest$outboundSchema,
+    UserParcelTemplateWithCarrierTemplateCreateRequest$outboundSchema,
+  ])
+);
 
 export function userParcelTemplateCreateRequestToJSON(
   userParcelTemplateCreateRequest: UserParcelTemplateCreateRequest,

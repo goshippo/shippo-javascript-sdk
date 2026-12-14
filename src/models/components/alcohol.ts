@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -37,24 +37,27 @@ export type Alcohol = {
 
 /** @internal */
 export const RecipientType$inboundSchema: z.ZodMiniEnum<typeof RecipientType> =
-  z.enum(RecipientType);
+  /* @__PURE__ */ lazySchema$(() => z.enum(RecipientType));
 /** @internal */
 export const RecipientType$outboundSchema: z.ZodMiniEnum<typeof RecipientType> =
   RecipientType$inboundSchema;
 
 /** @internal */
-export const Alcohol$inboundSchema: z.ZodMiniType<Alcohol, unknown> = z.pipe(
-  z.object({
-    contains_alcohol: z.optional(z.boolean()),
-    recipient_type: z.optional(RecipientType$inboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "contains_alcohol": "containsAlcohol",
-      "recipient_type": "recipientType",
-    });
-  }),
-);
+export const Alcohol$inboundSchema: z.ZodMiniType<Alcohol, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        contains_alcohol: z.optional(z.boolean()),
+        recipient_type: z.optional(RecipientType$inboundSchema),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "contains_alcohol": "containsAlcohol",
+          "recipient_type": "recipientType",
+        });
+      }),
+    )
+  );
 /** @internal */
 export type Alcohol$Outbound = {
   contains_alcohol?: boolean | undefined;
@@ -63,17 +66,19 @@ export type Alcohol$Outbound = {
 
 /** @internal */
 export const Alcohol$outboundSchema: z.ZodMiniType<Alcohol$Outbound, Alcohol> =
-  z.pipe(
-    z.object({
-      containsAlcohol: z.optional(z.boolean()),
-      recipientType: z.optional(RecipientType$outboundSchema),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        containsAlcohol: "contains_alcohol",
-        recipientType: "recipient_type",
-      });
-    }),
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        containsAlcohol: z.optional(z.boolean()),
+        recipientType: z.optional(RecipientType$outboundSchema),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          containsAlcohol: "contains_alcohol",
+          recipientType: "recipient_type",
+        });
+      }),
+    )
   );
 
 export function alcoholToJSON(alcohol: Alcohol): string {

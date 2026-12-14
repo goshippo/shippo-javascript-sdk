@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type Security = {
   apiKeyHeader?: string | undefined;
@@ -18,15 +19,17 @@ export type Security$Outbound = {
 export const Security$outboundSchema: z.ZodMiniType<
   Security$Outbound,
   Security
-> = z.pipe(
-  z.object({
-    apiKeyHeader: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      apiKeyHeader: "APIKeyHeader",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      apiKeyHeader: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        apiKeyHeader: "APIKeyHeader",
+      });
+    }),
+  )
 );
 
 export function securityToJSON(security: Security): string {

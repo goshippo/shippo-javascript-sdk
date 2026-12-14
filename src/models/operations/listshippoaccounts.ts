@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type ListShippoAccountsGlobals = {
   /**
@@ -32,10 +33,12 @@ export type ListShippoAccountsRequest$Outbound = {
 export const ListShippoAccountsRequest$outboundSchema: z.ZodMiniType<
   ListShippoAccountsRequest$Outbound,
   ListShippoAccountsRequest
-> = z.object({
-  page: z._default(z.int(), 1),
-  results: z._default(z.int(), 25),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    page: z._default(z.int(), 1),
+    results: z._default(z.int(), 25),
+  })
+);
 
 export function listShippoAccountsRequestToJSON(
   listShippoAccountsRequest: ListShippoAccountsRequest,

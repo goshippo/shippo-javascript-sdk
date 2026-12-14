@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 
 /**
@@ -22,7 +23,7 @@ export type WeightUnitEnum = ClosedEnum<typeof WeightUnitEnum>;
 /** @internal */
 export const WeightUnitEnum$inboundSchema: z.ZodMiniEnum<
   typeof WeightUnitEnum
-> = z.enum(WeightUnitEnum);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(WeightUnitEnum));
 /** @internal */
 export const WeightUnitEnum$outboundSchema: z.ZodMiniEnum<
   typeof WeightUnitEnum

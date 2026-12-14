@@ -3,15 +3,14 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 /**
- * Requests the carrier's healthcare handling program, where the carrier offers one. The rate returned keeps the carrier's
+ * Requests the carrier's healthcare handling program, where the carrier offers one. The rate returned keeps the carrier's regular service level token.
  *
  * @remarks
- * regular service level token.
  *
  * **Carrier-Specific Constraints:**
  * | Carrier | Constraints |
@@ -29,9 +28,11 @@ export type HealthcareHandling = {
 export const HealthcareHandling$inboundSchema: z.ZodMiniType<
   HealthcareHandling,
   unknown
-> = z.object({
-  enabled: z.optional(z.boolean()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    enabled: z.optional(z.boolean()),
+  })
+);
 /** @internal */
 export type HealthcareHandling$Outbound = {
   enabled?: boolean | undefined;
@@ -41,9 +42,11 @@ export type HealthcareHandling$Outbound = {
 export const HealthcareHandling$outboundSchema: z.ZodMiniType<
   HealthcareHandling$Outbound,
   HealthcareHandling
-> = z.object({
-  enabled: z.optional(z.boolean()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    enabled: z.optional(z.boolean()),
+  })
+);
 
 export function healthcareHandlingToJSON(
   healthcareHandling: HealthcareHandling,

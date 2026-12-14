@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -129,54 +129,57 @@ export type Rate = {
 };
 
 /** @internal */
-export const Attributes$inboundSchema: z.ZodMiniEnum<typeof Attributes> = z
-  .enum(Attributes);
+export const Attributes$inboundSchema: z.ZodMiniEnum<typeof Attributes> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(Attributes));
 
 /** @internal */
-export const Rate$inboundSchema: z.ZodMiniType<Rate, unknown> = z.pipe(
-  z.object({
-    amount: z.string(),
-    amount_local: z.string(),
-    currency: z.string(),
-    currency_local: z.string(),
-    arrives_by: z.optional(z.string()),
-    attributes: z.array(Attributes$inboundSchema),
-    carrier_account: z.string(),
-    duration_terms: z.optional(z.string()),
-    estimated_days: z.optional(z.int()),
-    included_insurance_price: z.optional(z.string()),
-    messages: z.optional(z.array(ResponseMessage$inboundSchema)),
-    object_created: z.pipe(
-      z.iso.datetime({ offset: true }),
-      z.transform(v => new Date(v)),
-    ),
-    object_id: z.string(),
-    object_owner: z.string(),
-    provider: z.string(),
-    provider_image_75: z.optional(z.string()),
-    provider_image_200: z.optional(z.string()),
-    servicelevel: ServiceLevelWithParent$inboundSchema,
-    shipment: z.string(),
-    test: z.optional(z.boolean()),
-    zone: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "amount_local": "amountLocal",
-      "currency_local": "currencyLocal",
-      "arrives_by": "arrivesBy",
-      "carrier_account": "carrierAccount",
-      "duration_terms": "durationTerms",
-      "estimated_days": "estimatedDays",
-      "included_insurance_price": "includedInsurancePrice",
-      "object_created": "objectCreated",
-      "object_id": "objectId",
-      "object_owner": "objectOwner",
-      "provider_image_75": "providerImage75",
-      "provider_image_200": "providerImage200",
-    });
-  }),
-);
+export const Rate$inboundSchema: z.ZodMiniType<Rate, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        amount: z.string(),
+        amount_local: z.string(),
+        currency: z.string(),
+        currency_local: z.string(),
+        arrives_by: z.optional(z.string()),
+        attributes: z.array(Attributes$inboundSchema),
+        carrier_account: z.string(),
+        duration_terms: z.optional(z.string()),
+        estimated_days: z.optional(z.int()),
+        included_insurance_price: z.optional(z.string()),
+        messages: z.optional(z.array(ResponseMessage$inboundSchema)),
+        object_created: z.pipe(
+          z.iso.datetime({ offset: true }),
+          z.transform(v => new Date(v)),
+        ),
+        object_id: z.string(),
+        object_owner: z.string(),
+        provider: z.string(),
+        provider_image_75: z.optional(z.string()),
+        provider_image_200: z.optional(z.string()),
+        servicelevel: ServiceLevelWithParent$inboundSchema,
+        shipment: z.string(),
+        test: z.optional(z.boolean()),
+        zone: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "amount_local": "amountLocal",
+          "currency_local": "currencyLocal",
+          "arrives_by": "arrivesBy",
+          "carrier_account": "carrierAccount",
+          "duration_terms": "durationTerms",
+          "estimated_days": "estimatedDays",
+          "included_insurance_price": "includedInsurancePrice",
+          "object_created": "objectCreated",
+          "object_id": "objectId",
+          "object_owner": "objectOwner",
+          "provider_image_75": "providerImage75",
+          "provider_image_200": "providerImage200",
+        });
+      }),
+    )
+  );
 
 export function rateFromJSON(
   jsonString: string,

@@ -4,12 +4,17 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type GetRefundGlobals = {
   /**
    * Optional string used to pick a non-default API version to use. See our [API version](https://docs.goshippo.com/docs/api_concepts/apiversioning/) guide.
    */
   shippoApiVersion?: string | undefined;
+  /**
+   * Optional. The object ID of a Managed Shippo Account. Platform accounts set this to make the request on behalf of one of their managed accounts. See the [Platform accounts guide](https://docs.goshippo.com/platform-accounts/platform-using-accounts).
+   */
+  shippoAccountId?: string | undefined;
 };
 
 export type GetRefundRequest = {
@@ -28,15 +33,17 @@ export type GetRefundRequest$Outbound = {
 export const GetRefundRequest$outboundSchema: z.ZodMiniType<
   GetRefundRequest$Outbound,
   GetRefundRequest
-> = z.pipe(
-  z.object({
-    refundId: z.string(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      refundId: "RefundId",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      refundId: z.string(),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        refundId: "RefundId",
+      });
+    }),
+  )
 );
 
 export function getRefundRequestToJSON(

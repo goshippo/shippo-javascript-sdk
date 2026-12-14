@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type CarrierAccountUSPSCreateRequestParameters = {};
 
@@ -19,7 +20,7 @@ export const CarrierAccountUSPSCreateRequestParameters$outboundSchema:
   z.ZodMiniType<
     CarrierAccountUSPSCreateRequestParameters$Outbound,
     CarrierAccountUSPSCreateRequestParameters
-  > = z.object({});
+  > = /* @__PURE__ */ lazySchema$(() => z.object({}));
 
 export function carrierAccountUSPSCreateRequestParametersToJSON(
   carrierAccountUSPSCreateRequestParameters:
@@ -42,12 +43,14 @@ export type CarrierAccountUSPSCreateRequest$Outbound = {
 export const CarrierAccountUSPSCreateRequest$outboundSchema: z.ZodMiniType<
   CarrierAccountUSPSCreateRequest$Outbound,
   CarrierAccountUSPSCreateRequest
-> = z.object({
-  carrier: z.literal("usps"),
-  parameters: z.lazy(() =>
-    CarrierAccountUSPSCreateRequestParameters$outboundSchema
-  ),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    carrier: z.literal("usps"),
+    parameters: z.lazy(() =>
+      CarrierAccountUSPSCreateRequestParameters$outboundSchema
+    ),
+  })
+);
 
 export function carrierAccountUSPSCreateRequestToJSON(
   carrierAccountUSPSCreateRequest: CarrierAccountUSPSCreateRequest,

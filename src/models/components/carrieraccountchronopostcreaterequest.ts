@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type CarrierAccountChronopostCreateRequestParameters = {};
 
@@ -19,7 +20,7 @@ export const CarrierAccountChronopostCreateRequestParameters$outboundSchema:
   z.ZodMiniType<
     CarrierAccountChronopostCreateRequestParameters$Outbound,
     CarrierAccountChronopostCreateRequestParameters
-  > = z.object({});
+  > = /* @__PURE__ */ lazySchema$(() => z.object({}));
 
 export function carrierAccountChronopostCreateRequestParametersToJSON(
   carrierAccountChronopostCreateRequestParameters:
@@ -43,12 +44,14 @@ export const CarrierAccountChronopostCreateRequest$outboundSchema:
   z.ZodMiniType<
     CarrierAccountChronopostCreateRequest$Outbound,
     CarrierAccountChronopostCreateRequest
-  > = z.object({
-    carrier: z.literal("chronopost"),
-    parameters: z.lazy(() =>
-      CarrierAccountChronopostCreateRequestParameters$outboundSchema
-    ),
-  });
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      carrier: z.literal("chronopost"),
+      parameters: z.lazy(() =>
+        CarrierAccountChronopostCreateRequestParameters$outboundSchema
+      ),
+    })
+  );
 
 export function carrierAccountChronopostCreateRequestToJSON(
   carrierAccountChronopostCreateRequest: CarrierAccountChronopostCreateRequest,

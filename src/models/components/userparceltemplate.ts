@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -72,35 +72,37 @@ export type UserParcelTemplate = {
 export const UserParcelTemplate$inboundSchema: z.ZodMiniType<
   UserParcelTemplate,
   unknown
-> = z.pipe(
-  z.object({
-    distance_unit: z.optional(DistanceUnitEnum$inboundSchema),
-    height: z.optional(z.string()),
-    length: z.optional(z.string()),
-    name: z.optional(z.string()),
-    weight: z.optional(z.string()),
-    weight_unit: z.optional(WeightUnitEnum$inboundSchema),
-    width: z.optional(z.string()),
-    object_created: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    object_id: z.optional(z.string()),
-    object_owner: z.optional(z.string()),
-    object_updated: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    template: z.optional(CarrierParcelTemplate$inboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "distance_unit": "distanceUnit",
-      "weight_unit": "weightUnit",
-      "object_created": "objectCreated",
-      "object_id": "objectId",
-      "object_owner": "objectOwner",
-      "object_updated": "objectUpdated",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      distance_unit: z.optional(DistanceUnitEnum$inboundSchema),
+      height: z.optional(z.string()),
+      length: z.optional(z.string()),
+      name: z.optional(z.string()),
+      weight: z.optional(z.string()),
+      weight_unit: z.optional(WeightUnitEnum$inboundSchema),
+      width: z.optional(z.string()),
+      object_created: z.optional(
+        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
+      ),
+      object_id: z.optional(z.string()),
+      object_owner: z.optional(z.string()),
+      object_updated: z.optional(
+        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
+      ),
+      template: z.optional(CarrierParcelTemplate$inboundSchema),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "distance_unit": "distanceUnit",
+        "weight_unit": "weightUnit",
+        "object_created": "objectCreated",
+        "object_id": "objectId",
+        "object_owner": "objectOwner",
+        "object_updated": "objectUpdated",
+      });
+    }),
+  )
 );
 
 export function userParcelTemplateFromJSON(

@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -61,8 +61,7 @@ export type Shipment = {
    * Date the shipment will be tendered to the carrier. Must be in the format `2014-01-18T00:35:03.463Z`.
    *
    * @remarks
-   * Defaults to current date and time if no value is provided. Please note that some carriers require this value to
-   * be in the future, on a working day, or similar.
+   * Defaults to current date and time if no value is provided. Please note that some carriers require this value to be in the future, on a working day, or similar.
    */
   shipmentDate?: string | undefined;
   /**
@@ -85,8 +84,7 @@ export type Shipment = {
    * An array of object_ids of the carrier account objects to be used for getting shipping rates for this shipment.
    *
    * @remarks
-   * If no carrier account object_ids are set in this field, Shippo will attempt to generate rates using all the
-   * carrier accounts that have the `active` field set.
+   * If no carrier account object_ids are set in this field, Shippo will attempt to generate rates using all the carrier accounts that have the `active` field set.
    */
   carrierAccounts: Array<string>;
   customsDeclaration?: CustomsDeclaration | undefined;
@@ -112,11 +110,7 @@ export type Shipment = {
    */
   parcels: Array<Parcel>;
   /**
-   * An array with all available rates. If `async` has been set to `false` in the request,
-   *
-   * @remarks
-   * this will be populated with all available rates in the response. Otherwise rates will be created
-   * asynchronously and this array will initially be empty.
+   * An array with all available rates. If `async` has been set to `false` in the request, this will be populated with all available rates in the response. Otherwise rates will be created asynchronously and this array will initially be empty.
    */
   rates: Array<Rate>;
   /**
@@ -137,50 +131,53 @@ export type Shipment = {
 /** @internal */
 export const ShipmentStatus$inboundSchema: z.ZodMiniEnum<
   typeof ShipmentStatus
-> = z.enum(ShipmentStatus);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(ShipmentStatus));
 
 /** @internal */
-export const Shipment$inboundSchema: z.ZodMiniType<Shipment, unknown> = z.pipe(
-  z.object({
-    extra: z.optional(ShipmentExtra$inboundSchema),
-    metadata: z.string(),
-    shipment_date: z.optional(z.string()),
-    address_from: Address$inboundSchema,
-    address_return: z.optional(Address$inboundSchema),
-    address_to: Address$inboundSchema,
-    carrier_accounts: z.array(z.string()),
-    customs_declaration: z.optional(CustomsDeclaration$inboundSchema),
-    messages: z.array(ResponseMessage$inboundSchema),
-    object_created: z.pipe(
-      z.iso.datetime({ offset: true }),
-      z.transform(v => new Date(v)),
-    ),
-    object_id: z.string(),
-    object_owner: z.string(),
-    object_updated: z.pipe(
-      z.iso.datetime({ offset: true }),
-      z.transform(v => new Date(v)),
-    ),
-    parcels: z.array(Parcel$inboundSchema),
-    rates: z.array(Rate$inboundSchema),
-    status: ShipmentStatus$inboundSchema,
-    test: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "shipment_date": "shipmentDate",
-      "address_from": "addressFrom",
-      "address_return": "addressReturn",
-      "address_to": "addressTo",
-      "carrier_accounts": "carrierAccounts",
-      "customs_declaration": "customsDeclaration",
-      "object_created": "objectCreated",
-      "object_id": "objectId",
-      "object_owner": "objectOwner",
-      "object_updated": "objectUpdated",
-    });
-  }),
-);
+export const Shipment$inboundSchema: z.ZodMiniType<Shipment, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        extra: z.optional(ShipmentExtra$inboundSchema),
+        metadata: z.string(),
+        shipment_date: z.optional(z.string()),
+        address_from: Address$inboundSchema,
+        address_return: z.optional(Address$inboundSchema),
+        address_to: Address$inboundSchema,
+        carrier_accounts: z.array(z.string()),
+        customs_declaration: z.optional(CustomsDeclaration$inboundSchema),
+        messages: z.array(ResponseMessage$inboundSchema),
+        object_created: z.pipe(
+          z.iso.datetime({ offset: true }),
+          z.transform(v => new Date(v)),
+        ),
+        object_id: z.string(),
+        object_owner: z.string(),
+        object_updated: z.pipe(
+          z.iso.datetime({ offset: true }),
+          z.transform(v => new Date(v)),
+        ),
+        parcels: z.array(Parcel$inboundSchema),
+        rates: z.array(Rate$inboundSchema),
+        status: ShipmentStatus$inboundSchema,
+        test: z.optional(z.boolean()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "shipment_date": "shipmentDate",
+          "address_from": "addressFrom",
+          "address_return": "addressReturn",
+          "address_to": "addressTo",
+          "carrier_accounts": "carrierAccounts",
+          "customs_declaration": "customsDeclaration",
+          "object_created": "objectCreated",
+          "object_id": "objectId",
+          "object_owner": "objectOwner",
+          "object_updated": "objectUpdated",
+        });
+      }),
+    )
+  );
 
 export function shipmentFromJSON(
   jsonString: string,

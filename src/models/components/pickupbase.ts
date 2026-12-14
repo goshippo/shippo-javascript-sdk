@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   Location,
   Location$Outbound,
@@ -23,10 +24,7 @@ export type PickupBase = {
    */
   location: Location;
   /**
-   * A string of up to 100 characters that can be filled with any additional information you
-   *
-   * @remarks
-   * want to attach to the object.
+   * A string of up to 100 characters that can be filled with any additional information you want to attach to the object.
    */
   metadata?: string | undefined;
   /**
@@ -63,22 +61,24 @@ export type PickupBase$Outbound = {
 export const PickupBase$outboundSchema: z.ZodMiniType<
   PickupBase$Outbound,
   PickupBase
-> = z.pipe(
-  z.object({
-    carrierAccount: z.string(),
-    location: Location$outboundSchema,
-    metadata: z.optional(z.string()),
-    requestedEndTime: z.pipe(z.date(), z.transform(v => v.toISOString())),
-    requestedStartTime: z.pipe(z.date(), z.transform(v => v.toISOString())),
-    transactions: z.array(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      carrierAccount: "carrier_account",
-      requestedEndTime: "requested_end_time",
-      requestedStartTime: "requested_start_time",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      carrierAccount: z.string(),
+      location: Location$outboundSchema,
+      metadata: z.optional(z.string()),
+      requestedEndTime: z.pipe(z.date(), z.transform(v => v.toISOString())),
+      requestedStartTime: z.pipe(z.date(), z.transform(v => v.toISOString())),
+      transactions: z.array(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        carrierAccount: "carrier_account",
+        requestedEndTime: "requested_end_time",
+        requestedStartTime: "requested_start_time",
+      });
+    }),
+  )
 );
 
 export function pickupBaseToJSON(pickupBase: PickupBase): string {

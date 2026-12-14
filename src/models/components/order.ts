@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import { Address, Address$inboundSchema } from "./address.js";
@@ -42,10 +42,7 @@ export type Order = {
    */
   orderNumber?: string | undefined;
   /**
-   * Current state of the order. See the [orders tutorial](https://docs.goshippo.com/docs/orders/orders/)
-   *
-   * @remarks
-   * for the logic of how the status is handled.
+   * Current state of the order. See the [orders tutorial](https://docs.goshippo.com/docs/orders/orders/) for the logic of how the status is handled.
    */
   orderStatus?: OrderStatusEnum | undefined;
   /**
@@ -129,7 +126,7 @@ export type Order = {
 
 /** @internal */
 export const Transactions$inboundSchema: z.ZodMiniType<Transactions, unknown> =
-  z.object({});
+  /* @__PURE__ */ lazySchema$(() => z.object({}));
 
 export function transactionsFromJSON(
   jsonString: string,
@@ -142,50 +139,55 @@ export function transactionsFromJSON(
 }
 
 /** @internal */
-export const Order$inboundSchema: z.ZodMiniType<Order, unknown> = z.pipe(
-  z.object({
-    currency: z.optional(z.string()),
-    notes: z.optional(z.string()),
-    order_number: z.optional(z.string()),
-    order_status: z.optional(OrderStatusEnum$inboundSchema),
-    placed_at: z.string(),
-    shipping_cost: z.optional(z.string()),
-    shipping_cost_currency: z.optional(z.string()),
-    shipping_method: z.optional(z.string()),
-    subtotal_price: z.optional(z.string()),
-    total_price: z.optional(z.string()),
-    total_tax: z.optional(z.string()),
-    weight: z.optional(z.string()),
-    weight_unit: z.optional(WeightUnitEnum$inboundSchema),
-    from_address: z.optional(Address$inboundSchema),
-    to_address: Address$inboundSchema,
-    line_items: z.optional(z.array(LineItem$inboundSchema)),
-    object_id: z.optional(z.string()),
-    object_owner: z.optional(z.string()),
-    shop_app: z.optional(OrderShopAppEnum$inboundSchema),
-    transactions: z.optional(z.array(z.lazy(() => Transactions$inboundSchema))),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "order_number": "orderNumber",
-      "order_status": "orderStatus",
-      "placed_at": "placedAt",
-      "shipping_cost": "shippingCost",
-      "shipping_cost_currency": "shippingCostCurrency",
-      "shipping_method": "shippingMethod",
-      "subtotal_price": "subtotalPrice",
-      "total_price": "totalPrice",
-      "total_tax": "totalTax",
-      "weight_unit": "weightUnit",
-      "from_address": "fromAddress",
-      "to_address": "toAddress",
-      "line_items": "lineItems",
-      "object_id": "objectId",
-      "object_owner": "objectOwner",
-      "shop_app": "shopApp",
-    });
-  }),
-);
+export const Order$inboundSchema: z.ZodMiniType<Order, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        currency: z.optional(z.string()),
+        notes: z.optional(z.string()),
+        order_number: z.optional(z.string()),
+        order_status: z.optional(OrderStatusEnum$inboundSchema),
+        placed_at: z.string(),
+        shipping_cost: z.optional(z.string()),
+        shipping_cost_currency: z.optional(z.string()),
+        shipping_method: z.optional(z.string()),
+        subtotal_price: z.optional(z.string()),
+        total_price: z.optional(z.string()),
+        total_tax: z.optional(z.string()),
+        weight: z.optional(z.string()),
+        weight_unit: z.optional(WeightUnitEnum$inboundSchema),
+        from_address: z.optional(Address$inboundSchema),
+        to_address: Address$inboundSchema,
+        line_items: z.optional(z.array(LineItem$inboundSchema)),
+        object_id: z.optional(z.string()),
+        object_owner: z.optional(z.string()),
+        shop_app: z.optional(OrderShopAppEnum$inboundSchema),
+        transactions: z.optional(
+          z.array(z.lazy(() => Transactions$inboundSchema)),
+        ),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "order_number": "orderNumber",
+          "order_status": "orderStatus",
+          "placed_at": "placedAt",
+          "shipping_cost": "shippingCost",
+          "shipping_cost_currency": "shippingCostCurrency",
+          "shipping_method": "shippingMethod",
+          "subtotal_price": "subtotalPrice",
+          "total_price": "totalPrice",
+          "total_tax": "totalTax",
+          "weight_unit": "weightUnit",
+          "from_address": "fromAddress",
+          "to_address": "toAddress",
+          "line_items": "lineItems",
+          "object_id": "objectId",
+          "object_owner": "objectOwner",
+          "shop_app": "shopApp",
+        });
+      }),
+    )
+  );
 
 export function orderFromJSON(
   jsonString: string,

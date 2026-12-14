@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -52,14 +52,16 @@ export type ParcelTemplateEnumSet =
 export const ParcelTemplateEnumSet$inboundSchema: z.ZodMiniType<
   ParcelTemplateEnumSet,
   unknown
-> = z.union([
-  ParcelTemplateFedExEnum$inboundSchema,
-  ParcelTemplateUPSEnum$inboundSchema,
-  ParcelTemplateUSPSEnum$inboundSchema,
-  ParcelTemplateDHLeCommerceEnum$inboundSchema,
-  ParcelTemplateDPDUKEnum$inboundSchema,
-  ParcelTemplateAramexAustraliaEnum$inboundSchema,
-]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([
+    ParcelTemplateFedExEnum$inboundSchema,
+    ParcelTemplateUPSEnum$inboundSchema,
+    ParcelTemplateUSPSEnum$inboundSchema,
+    ParcelTemplateDHLeCommerceEnum$inboundSchema,
+    ParcelTemplateDPDUKEnum$inboundSchema,
+    ParcelTemplateAramexAustraliaEnum$inboundSchema,
+  ])
+);
 /** @internal */
 export type ParcelTemplateEnumSet$Outbound =
   | string
@@ -73,14 +75,16 @@ export type ParcelTemplateEnumSet$Outbound =
 export const ParcelTemplateEnumSet$outboundSchema: z.ZodMiniType<
   ParcelTemplateEnumSet$Outbound,
   ParcelTemplateEnumSet
-> = z.union([
-  ParcelTemplateFedExEnum$outboundSchema,
-  ParcelTemplateUPSEnum$outboundSchema,
-  ParcelTemplateUSPSEnum$outboundSchema,
-  ParcelTemplateDHLeCommerceEnum$outboundSchema,
-  ParcelTemplateDPDUKEnum$outboundSchema,
-  ParcelTemplateAramexAustraliaEnum$outboundSchema,
-]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([
+    ParcelTemplateFedExEnum$outboundSchema,
+    ParcelTemplateUPSEnum$outboundSchema,
+    ParcelTemplateUSPSEnum$outboundSchema,
+    ParcelTemplateDHLeCommerceEnum$outboundSchema,
+    ParcelTemplateDPDUKEnum$outboundSchema,
+    ParcelTemplateAramexAustraliaEnum$outboundSchema,
+  ])
+);
 
 export function parcelTemplateEnumSetToJSON(
   parcelTemplateEnumSet: ParcelTemplateEnumSet,

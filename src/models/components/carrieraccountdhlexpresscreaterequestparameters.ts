@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type CarrierAccountDHLExpressCreateRequestParameters = {
   /**
@@ -22,15 +23,17 @@ export const CarrierAccountDHLExpressCreateRequestParameters$outboundSchema:
   z.ZodMiniType<
     CarrierAccountDHLExpressCreateRequestParameters$Outbound,
     CarrierAccountDHLExpressCreateRequestParameters
-  > = z.pipe(
-    z.object({
-      userAcceptedTermsAndConditions: z.boolean(),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        userAcceptedTermsAndConditions: "user_accepted_terms_and_conditions",
-      });
-    }),
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        userAcceptedTermsAndConditions: z.boolean(),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          userAcceptedTermsAndConditions: "user_accepted_terms_and_conditions",
+        });
+      }),
+    )
   );
 
 export function carrierAccountDHLExpressCreateRequestParametersToJSON(

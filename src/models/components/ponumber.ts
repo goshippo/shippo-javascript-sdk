@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -13,18 +13,13 @@ import { SDKValidationError } from "../errors/sdkvalidationerror.js";
  */
 export type PoNumber = {
   /**
-   * Custom prefix for PO number field (ZPL labels only). Up to 11 characters, including trailing
-   *
-   * @remarks
-   * spaces. Empty string indicates removal of default prefix. To use the default prefix, do not include
-   * this property.
+   * Custom prefix for PO number field (ZPL labels only). Up to 11 characters, including trailing spaces. Empty string indicates removal of default prefix. To use the default prefix, do not include this property.
    */
   prefix?: string | undefined;
   /**
-   * Optional text to be printed on the shipping label for PO number. Up to 40 characters. If
+   * Optional text to be printed on the shipping label for PO number. Up to 40 characters. If this is provided, reference_2 will be ignored.
    *
    * @remarks
-   * this is provided, reference_2 will be ignored.
    *
    * **Carrier-Specific Constraints:**
    * | Carrier | Constraints |
@@ -39,18 +34,21 @@ export type PoNumber = {
 };
 
 /** @internal */
-export const PoNumber$inboundSchema: z.ZodMiniType<PoNumber, unknown> = z.pipe(
-  z.object({
-    prefix: z.optional(z.string()),
-    value: z.optional(z.string()),
-    ref_sort: z.optional(z.int()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "ref_sort": "refSort",
-    });
-  }),
-);
+export const PoNumber$inboundSchema: z.ZodMiniType<PoNumber, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        prefix: z.optional(z.string()),
+        value: z.optional(z.string()),
+        ref_sort: z.optional(z.int()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "ref_sort": "refSort",
+        });
+      }),
+    )
+  );
 /** @internal */
 export type PoNumber$Outbound = {
   prefix?: string | undefined;
@@ -62,17 +60,19 @@ export type PoNumber$Outbound = {
 export const PoNumber$outboundSchema: z.ZodMiniType<
   PoNumber$Outbound,
   PoNumber
-> = z.pipe(
-  z.object({
-    prefix: z.optional(z.string()),
-    value: z.optional(z.string()),
-    refSort: z.optional(z.int()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      refSort: "ref_sort",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      prefix: z.optional(z.string()),
+      value: z.optional(z.string()),
+      refSort: z.optional(z.int()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        refSort: "ref_sort",
+      });
+    }),
+  )
 );
 
 export function poNumberToJSON(poNumber: PoNumber): string {

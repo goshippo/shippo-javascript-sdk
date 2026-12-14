@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import * as components from "../components/index.js";
 
 export type UpdateWebhookRequest = {
@@ -24,16 +25,18 @@ export type UpdateWebhookRequest$Outbound = {
 export const UpdateWebhookRequest$outboundSchema: z.ZodMiniType<
   UpdateWebhookRequest$Outbound,
   UpdateWebhookRequest
-> = z.pipe(
-  z.object({
-    webhookId: z.string(),
-    webhookUpdateRequest: components.WebhookUpdateRequest$outboundSchema,
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      webhookUpdateRequest: "WebhookUpdateRequest",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      webhookId: z.string(),
+      webhookUpdateRequest: components.WebhookUpdateRequest$outboundSchema,
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        webhookUpdateRequest: "WebhookUpdateRequest",
+      });
+    }),
+  )
 );
 
 export function updateWebhookRequestToJSON(

@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   FedExConnectExistingOwnAccountParameters,
   FedExConnectExistingOwnAccountParameters$Outbound,
@@ -22,22 +23,18 @@ export type CarrierAccountBaseParameters =
 
 export type CarrierAccountBase = {
   /**
-   * Unique identifier of the account. Please check the [carrier accounts tutorial](https://docs.goshippo.com/docs/carriers/carrieraccounts/)
+   * Unique identifier of the account. Please check the [carrier accounts tutorial](https://docs.goshippo.com/docs/carriers/carrieraccounts/) page for the `account_id` per carrier.
    *
    * @remarks
-   * page for the `account_id` per carrier.
    * To protect account information, this field will be masked in any API response.
    */
   accountId: string;
   /**
-   * Determines whether the account is active. When creating a shipment, if no `carrier_accounts` are explicitly
-   *
-   * @remarks
-   * passed Shippo will query all carrier accounts that have this field set. By default, this is set to True.
+   * Determines whether the account is active. When creating a shipment, if no `carrier_accounts` are explicitly passed Shippo will query all carrier accounts that have this field set. By default, this is set to True.
    */
   active?: boolean | undefined;
   /**
-   * Carrier token, see [Carriers](/shippoapi/public-api/carriers)
+   * Carrier token, see [Carriers](/shippoapi/public-api/carriers).
    *
    * @remarks
    * Please check the [carrier accounts tutorial](https://docs.goshippo.com/docs/carriers/carrieraccounts/) page for all supported carriers.
@@ -60,11 +57,13 @@ export type CarrierAccountBaseParameters$Outbound =
 export const CarrierAccountBaseParameters$outboundSchema: z.ZodMiniType<
   CarrierAccountBaseParameters$Outbound,
   CarrierAccountBaseParameters
-> = z.union([
-  UPSConnectExistingOwnAccountParameters$outboundSchema,
-  FedExConnectExistingOwnAccountParameters$outboundSchema,
-  z.record(z.string(), z.any()),
-]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([
+    UPSConnectExistingOwnAccountParameters$outboundSchema,
+    FedExConnectExistingOwnAccountParameters$outboundSchema,
+    z.record(z.string(), z.any()),
+  ])
+);
 
 export function carrierAccountBaseParametersToJSON(
   carrierAccountBaseParameters: CarrierAccountBaseParameters,
@@ -92,24 +91,26 @@ export type CarrierAccountBase$Outbound = {
 export const CarrierAccountBase$outboundSchema: z.ZodMiniType<
   CarrierAccountBase$Outbound,
   CarrierAccountBase
-> = z.pipe(
-  z.object({
-    accountId: z.string(),
-    active: z.optional(z.boolean()),
-    carrier: z.string(),
-    parameters: z.optional(
-      z.union([
-        UPSConnectExistingOwnAccountParameters$outboundSchema,
-        FedExConnectExistingOwnAccountParameters$outboundSchema,
-        z.record(z.string(), z.any()),
-      ]),
-    ),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      accountId: "account_id",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      accountId: z.string(),
+      active: z.optional(z.boolean()),
+      carrier: z.string(),
+      parameters: z.optional(
+        z.union([
+          UPSConnectExistingOwnAccountParameters$outboundSchema,
+          FedExConnectExistingOwnAccountParameters$outboundSchema,
+          z.record(z.string(), z.any()),
+        ]),
+      ),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        accountId: "account_id",
+      });
+    }),
+  )
 );
 
 export function carrierAccountBaseToJSON(

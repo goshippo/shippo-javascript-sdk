@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type DefaultParcelTemplateUpdateRequest = {
   objectId?: string | undefined;
@@ -18,15 +19,17 @@ export type DefaultParcelTemplateUpdateRequest$Outbound = {
 export const DefaultParcelTemplateUpdateRequest$outboundSchema: z.ZodMiniType<
   DefaultParcelTemplateUpdateRequest$Outbound,
   DefaultParcelTemplateUpdateRequest
-> = z.pipe(
-  z.object({
-    objectId: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      objectId: "object_id",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      objectId: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        objectId: "object_id",
+      });
+    }),
+  )
 );
 
 export function defaultParcelTemplateUpdateRequestToJSON(

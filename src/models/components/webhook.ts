@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -44,31 +44,40 @@ export type Webhook = {
 };
 
 /** @internal */
-export const Webhook$inboundSchema: z.ZodMiniType<Webhook, unknown> = z.pipe(
-  z.object({
-    event: z.string(),
-    url: z.string(),
-    active: z.optional(z.boolean()),
-    is_test: z.optional(z.boolean()),
-    object_created: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    object_id: z.optional(z.string()),
-    object_updated: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    object_owner: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "is_test": "isTest",
-      "object_created": "objectCreated",
-      "object_id": "objectId",
-      "object_updated": "objectUpdated",
-      "object_owner": "objectOwner",
-    });
-  }),
-);
+export const Webhook$inboundSchema: z.ZodMiniType<Webhook, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        event: z.string(),
+        url: z.string(),
+        active: z.optional(z.boolean()),
+        is_test: z.optional(z.boolean()),
+        object_created: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        object_id: z.optional(z.string()),
+        object_updated: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        object_owner: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "is_test": "isTest",
+          "object_created": "objectCreated",
+          "object_id": "objectId",
+          "object_updated": "objectUpdated",
+          "object_owner": "objectOwner",
+        });
+      }),
+    )
+  );
 
 export function webhookFromJSON(
   jsonString: string,

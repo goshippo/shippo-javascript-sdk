@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import * as components from "../components/index.js";
 
 export type RegisterCarrierAccountGlobals = {
@@ -10,6 +11,10 @@ export type RegisterCarrierAccountGlobals = {
    * Optional string used to pick a non-default API version to use. See our [API version](https://docs.goshippo.com/docs/api_concepts/apiversioning/) guide.
    */
   shippoApiVersion?: string | undefined;
+  /**
+   * Optional. The object ID of a Managed Shippo Account. Platform accounts set this to make the request on behalf of one of their managed accounts. See the [Platform accounts guide](https://docs.goshippo.com/platform-accounts/platform-using-accounts).
+   */
+  shippoAccountId?: string | undefined;
 };
 
 /**
@@ -56,24 +61,26 @@ export type RegisterCarrierAccountRequestBody$Outbound =
 export const RegisterCarrierAccountRequestBody$outboundSchema: z.ZodMiniType<
   RegisterCarrierAccountRequestBody$Outbound,
   RegisterCarrierAccountRequestBody
-> = z.union([
-  components.CarrierAccountCanadaPostCreateRequest$outboundSchema,
-  components.CarrierAccountChronopostCreateRequest$outboundSchema,
-  components.CarrierAccountColissimoCreateRequest$outboundSchema,
-  components.CarrierAccountCorreosCreateRequest$outboundSchema,
-  components.CarrierAccountDeutschePostCreateRequest$outboundSchema,
-  components.CarrierAccountDHLExpressCreateRequest$outboundSchema,
-  components.CarrierAccountDpdDeCreateRequest$outboundSchema,
-  components.CarrierAccountDPDUKCreateRequest$outboundSchema,
-  components.CarrierAccountFedExCreateRequest$outboundSchema,
-  components.CarrierAccountHermesUKCreateRequest$outboundSchema,
-  components.CarrierAccountMondialRelayCreateRequest$outboundSchema,
-  components.CarrierAccountPosteItalianeCreateRequest$outboundSchema,
-  components.CarrierAccountUPSCreateRequest$outboundSchema,
-  components.CarrierAccountUSPSCreateRequest$outboundSchema,
-  components.CarrierAccountRoyalMailCreateRequest$outboundSchema,
-  components.CarrierAccountRoyalMailSfCreateRequest$outboundSchema,
-]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([
+    components.CarrierAccountCanadaPostCreateRequest$outboundSchema,
+    components.CarrierAccountChronopostCreateRequest$outboundSchema,
+    components.CarrierAccountColissimoCreateRequest$outboundSchema,
+    components.CarrierAccountCorreosCreateRequest$outboundSchema,
+    components.CarrierAccountDeutschePostCreateRequest$outboundSchema,
+    components.CarrierAccountDHLExpressCreateRequest$outboundSchema,
+    components.CarrierAccountDpdDeCreateRequest$outboundSchema,
+    components.CarrierAccountDPDUKCreateRequest$outboundSchema,
+    components.CarrierAccountFedExCreateRequest$outboundSchema,
+    components.CarrierAccountHermesUKCreateRequest$outboundSchema,
+    components.CarrierAccountMondialRelayCreateRequest$outboundSchema,
+    components.CarrierAccountPosteItalianeCreateRequest$outboundSchema,
+    components.CarrierAccountUPSCreateRequest$outboundSchema,
+    components.CarrierAccountUSPSCreateRequest$outboundSchema,
+    components.CarrierAccountRoyalMailCreateRequest$outboundSchema,
+    components.CarrierAccountRoyalMailSfCreateRequest$outboundSchema,
+  ])
+);
 
 export function registerCarrierAccountRequestBodyToJSON(
   registerCarrierAccountRequestBody: RegisterCarrierAccountRequestBody,

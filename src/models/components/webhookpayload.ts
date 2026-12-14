@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -39,28 +39,30 @@ export type WebhookPayload =
 export const WebhookPayload$inboundSchema: z.ZodMiniType<
   WebhookPayload,
   unknown
-> = z.union([
-  z.intersection(
-    WebhookPayloadTrack$inboundSchema,
-    z.object({ event: z.literal("track_updated") }),
-  ),
-  z.intersection(
-    WebhookPayloadBatch$inboundSchema,
-    z.object({ event: z.literal("batch_created") }),
-  ),
-  z.intersection(
-    WebhookPayloadBatch$inboundSchema,
-    z.object({ event: z.literal("batch_purchased") }),
-  ),
-  z.intersection(
-    WebhookPayloadTransaction$inboundSchema,
-    z.object({ event: z.literal("transaction_created") }),
-  ),
-  z.intersection(
-    WebhookPayloadTransaction$inboundSchema,
-    z.object({ event: z.literal("transaction_updated") }),
-  ),
-]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([
+    z.intersection(
+      WebhookPayloadTrack$inboundSchema,
+      z.object({ event: z.literal("track_updated") }),
+    ),
+    z.intersection(
+      WebhookPayloadBatch$inboundSchema,
+      z.object({ event: z.literal("batch_created") }),
+    ),
+    z.intersection(
+      WebhookPayloadBatch$inboundSchema,
+      z.object({ event: z.literal("batch_purchased") }),
+    ),
+    z.intersection(
+      WebhookPayloadTransaction$inboundSchema,
+      z.object({ event: z.literal("transaction_created") }),
+    ),
+    z.intersection(
+      WebhookPayloadTransaction$inboundSchema,
+      z.object({ event: z.literal("transaction_updated") }),
+    ),
+  ])
+);
 /** @internal */
 export type WebhookPayload$Outbound =
   | (WebhookPayloadTrack$Outbound & { event: "track_updated" })
@@ -73,28 +75,30 @@ export type WebhookPayload$Outbound =
 export const WebhookPayload$outboundSchema: z.ZodMiniType<
   WebhookPayload$Outbound,
   WebhookPayload
-> = z.union([
-  z.intersection(
-    WebhookPayloadTrack$outboundSchema,
-    z.object({ event: z.literal("track_updated") }),
-  ),
-  z.intersection(
-    WebhookPayloadBatch$outboundSchema,
-    z.object({ event: z.literal("batch_created") }),
-  ),
-  z.intersection(
-    WebhookPayloadBatch$outboundSchema,
-    z.object({ event: z.literal("batch_purchased") }),
-  ),
-  z.intersection(
-    WebhookPayloadTransaction$outboundSchema,
-    z.object({ event: z.literal("transaction_created") }),
-  ),
-  z.intersection(
-    WebhookPayloadTransaction$outboundSchema,
-    z.object({ event: z.literal("transaction_updated") }),
-  ),
-]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([
+    z.intersection(
+      WebhookPayloadTrack$outboundSchema,
+      z.object({ event: z.literal("track_updated") }),
+    ),
+    z.intersection(
+      WebhookPayloadBatch$outboundSchema,
+      z.object({ event: z.literal("batch_created") }),
+    ),
+    z.intersection(
+      WebhookPayloadBatch$outboundSchema,
+      z.object({ event: z.literal("batch_purchased") }),
+    ),
+    z.intersection(
+      WebhookPayloadTransaction$outboundSchema,
+      z.object({ event: z.literal("transaction_created") }),
+    ),
+    z.intersection(
+      WebhookPayloadTransaction$outboundSchema,
+      z.object({ event: z.literal("transaction_updated") }),
+    ),
+  ])
+);
 
 export function webhookPayloadToJSON(webhookPayload: WebhookPayload): string {
   return JSON.stringify(WebhookPayload$outboundSchema.parse(webhookPayload));

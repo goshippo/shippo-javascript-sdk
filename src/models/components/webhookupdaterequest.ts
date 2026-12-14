@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   WebhookEventTypeEnum,
   WebhookEventTypeEnum$outboundSchema,
@@ -40,18 +41,20 @@ export type WebhookUpdateRequest$Outbound = {
 export const WebhookUpdateRequest$outboundSchema: z.ZodMiniType<
   WebhookUpdateRequest$Outbound,
   WebhookUpdateRequest
-> = z.pipe(
-  z.object({
-    event: WebhookEventTypeEnum$outboundSchema,
-    url: z.string(),
-    active: z.optional(z.boolean()),
-    isTest: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      isTest: "is_test",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      event: WebhookEventTypeEnum$outboundSchema,
+      url: z.string(),
+      active: z.optional(z.boolean()),
+      isTest: z.optional(z.boolean()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        isTest: "is_test",
+      });
+    }),
+  )
 );
 
 export function webhookUpdateRequestToJSON(

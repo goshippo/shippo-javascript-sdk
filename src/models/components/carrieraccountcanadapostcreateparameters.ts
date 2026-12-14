@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type CarrierAccountCanadaPostCreateParameters = {
   /**
@@ -33,20 +34,22 @@ export const CarrierAccountCanadaPostCreateParameters$outboundSchema:
   z.ZodMiniType<
     CarrierAccountCanadaPostCreateParameters$Outbound,
     CarrierAccountCanadaPostCreateParameters
-  > = z.pipe(
-    z.object({
-      canadaPostTerms: z.boolean(),
-      company: z.string(),
-      email: z.string(),
-      fullName: z.string(),
-      phone: z.string(),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        canadaPostTerms: "canada_post_terms",
-        fullName: "full_name",
-      });
-    }),
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        canadaPostTerms: z.boolean(),
+        company: z.string(),
+        email: z.string(),
+        fullName: z.string(),
+        phone: z.string(),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          canadaPostTerms: "canada_post_terms",
+          fullName: "full_name",
+        });
+      }),
+    )
   );
 
 export function carrierAccountCanadaPostCreateParametersToJSON(

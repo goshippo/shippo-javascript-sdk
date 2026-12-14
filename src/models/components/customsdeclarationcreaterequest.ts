@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import {
   AddressImporter,
@@ -113,10 +114,7 @@ export type CustomsDeclarationCreateRequest = {
    */
   certify: boolean;
   /**
-   * Name of the person who created the customs declaration and is responsible for the validity of all
-   *
-   * @remarks
-   * information provided.
+   * Name of the person who created the customs declaration and is responsible for the validity of all information provided.
    */
   certifySigner: string;
   commercialInvoice?: boolean | undefined;
@@ -168,10 +166,7 @@ export type CustomsDeclarationCreateRequest = {
    */
   license?: string | undefined;
   /**
-   * A string of up to 100 characters that can be filled with any additional information you
-   *
-   * @remarks
-   * want to attach to the object.
+   * A string of up to 100 characters that can be filled with any additional information you want to attach to the object.
    */
   metadata?: string | undefined;
   /**
@@ -179,12 +174,7 @@ export type CustomsDeclarationCreateRequest = {
    */
   notes?: string | undefined;
   /**
-   * Indicates the shipment goes to a business (B2B) rather than a consumer. Newly created
-   *
-   * @remarks
-   * declarations default to false when the field is not provided; declarations created before
-   * the field existed return null, which is treated as false. When true, EU product
-   * identifiers are not required on the customs items.
+   * Indicates the shipment goes to a business (B2B) rather than a consumer. Newly created declarations default to false when the field is not provided; declarations created before the field existed return null, which is treated as false. When true, EU product identifiers are not required on the customs items.
    */
   recipientIsBusiness?: boolean | undefined;
   /**
@@ -202,7 +192,9 @@ export type CustomsDeclarationCreateRequest = {
 /** @internal */
 export const CustomsDeclarationCreateRequestType$outboundSchema: z.ZodMiniEnum<
   typeof CustomsDeclarationCreateRequestType
-> = z.enum(CustomsDeclarationCreateRequestType);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.enum(CustomsDeclarationCreateRequestType)
+);
 
 /** @internal */
 export type CustomsDeclarationCreateRequestAddress$Outbound = {
@@ -216,11 +208,13 @@ export const CustomsDeclarationCreateRequestAddress$outboundSchema:
   z.ZodMiniType<
     CustomsDeclarationCreateRequestAddress$Outbound,
     CustomsDeclarationCreateRequestAddress
-  > = z.object({
-    name: z.optional(z.string()),
-    zip: z.optional(z.string()),
-    country: z.optional(z.string()),
-  });
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      name: z.optional(z.string()),
+      zip: z.optional(z.string()),
+      country: z.optional(z.string()),
+    })
+  );
 
 export function customsDeclarationCreateRequestAddressToJSON(
   customsDeclarationCreateRequestAddress:
@@ -244,13 +238,15 @@ export type DutiesPayor$Outbound = {
 export const DutiesPayor$outboundSchema: z.ZodMiniType<
   DutiesPayor$Outbound,
   DutiesPayor
-> = z.object({
-  account: z.optional(z.string()),
-  type: z.optional(CustomsDeclarationCreateRequestType$outboundSchema),
-  address: z.optional(
-    z.lazy(() => CustomsDeclarationCreateRequestAddress$outboundSchema),
-  ),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    account: z.optional(z.string()),
+    type: z.optional(CustomsDeclarationCreateRequestType$outboundSchema),
+    address: z.optional(
+      z.lazy(() => CustomsDeclarationCreateRequestAddress$outboundSchema),
+    ),
+  })
+);
 
 export function dutiesPayorToJSON(dutiesPayor: DutiesPayor): string {
   return JSON.stringify(DutiesPayor$outboundSchema.parse(dutiesPayor));
@@ -290,59 +286,61 @@ export type CustomsDeclarationCreateRequest$Outbound = {
 export const CustomsDeclarationCreateRequest$outboundSchema: z.ZodMiniType<
   CustomsDeclarationCreateRequest$Outbound,
   CustomsDeclarationCreateRequest
-> = z.pipe(
-  z.object({
-    aesItn: z.optional(z.string()),
-    b13aFilingOption: z.optional(
-      CustomsDeclarationB13AFilingOptionEnum$outboundSchema,
-    ),
-    b13aNumber: z.optional(z.string()),
-    certificate: z.optional(z.string()),
-    certify: z.boolean(),
-    certifySigner: z.string(),
-    commercialInvoice: z.optional(z.boolean()),
-    contentsExplanation: z.optional(z.string()),
-    disclaimer: z.optional(z.string()),
-    dutiesPayor: z.optional(z.lazy(() => DutiesPayor$outboundSchema)),
-    exporterIdentification: z.optional(
-      CustomsExporterIdentification$outboundSchema,
-    ),
-    exporterReference: z.optional(z.string()),
-    importerReference: z.optional(z.string()),
-    isVatCollected: z.optional(z.boolean()),
-    invoice: z.optional(z.string()),
-    license: z.optional(z.string()),
-    metadata: z.optional(z.string()),
-    notes: z.optional(z.string()),
-    recipientIsBusiness: z._default(z.boolean(), false),
-    addressImporter: z.optional(AddressImporter$outboundSchema),
-    contentsType: CustomsDeclarationContentsTypeEnum$outboundSchema,
-    eelPfc: z.optional(CustomsDeclarationEelPfcEnum$outboundSchema),
-    incoterm: z.optional(CustomsDeclarationIncotermEnum$outboundSchema),
-    items: z.array(CustomsItemCreateRequest$outboundSchema),
-    nonDeliveryOption: CustomsDeclarationNonDeliveryOptionEnum$outboundSchema,
-    test: z.optional(z.boolean()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      aesItn: "aes_itn",
-      b13aFilingOption: "b13a_filing_option",
-      b13aNumber: "b13a_number",
-      certifySigner: "certify_signer",
-      commercialInvoice: "commercial_invoice",
-      contentsExplanation: "contents_explanation",
-      dutiesPayor: "duties_payor",
-      exporterIdentification: "exporter_identification",
-      exporterReference: "exporter_reference",
-      importerReference: "importer_reference",
-      isVatCollected: "is_vat_collected",
-      recipientIsBusiness: "recipient_is_business",
-      addressImporter: "address_importer",
-      contentsType: "contents_type",
-      eelPfc: "eel_pfc",
-      nonDeliveryOption: "non_delivery_option",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      aesItn: z.optional(z.string()),
+      b13aFilingOption: z.optional(
+        CustomsDeclarationB13AFilingOptionEnum$outboundSchema,
+      ),
+      b13aNumber: z.optional(z.string()),
+      certificate: z.optional(z.string()),
+      certify: z.boolean(),
+      certifySigner: z.string(),
+      commercialInvoice: z.optional(z.boolean()),
+      contentsExplanation: z.optional(z.string()),
+      disclaimer: z.optional(z.string()),
+      dutiesPayor: z.optional(z.lazy(() => DutiesPayor$outboundSchema)),
+      exporterIdentification: z.optional(
+        CustomsExporterIdentification$outboundSchema,
+      ),
+      exporterReference: z.optional(z.string()),
+      importerReference: z.optional(z.string()),
+      isVatCollected: z.optional(z.boolean()),
+      invoice: z.optional(z.string()),
+      license: z.optional(z.string()),
+      metadata: z.optional(z.string()),
+      notes: z.optional(z.string()),
+      recipientIsBusiness: z._default(z.boolean(), false),
+      addressImporter: z.optional(AddressImporter$outboundSchema),
+      contentsType: CustomsDeclarationContentsTypeEnum$outboundSchema,
+      eelPfc: z.optional(CustomsDeclarationEelPfcEnum$outboundSchema),
+      incoterm: z.optional(CustomsDeclarationIncotermEnum$outboundSchema),
+      items: z.array(CustomsItemCreateRequest$outboundSchema),
+      nonDeliveryOption: CustomsDeclarationNonDeliveryOptionEnum$outboundSchema,
+      test: z.optional(z.boolean()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        aesItn: "aes_itn",
+        b13aFilingOption: "b13a_filing_option",
+        b13aNumber: "b13a_number",
+        certifySigner: "certify_signer",
+        commercialInvoice: "commercial_invoice",
+        contentsExplanation: "contents_explanation",
+        dutiesPayor: "duties_payor",
+        exporterIdentification: "exporter_identification",
+        exporterReference: "exporter_reference",
+        importerReference: "importer_reference",
+        isVatCollected: "is_vat_collected",
+        recipientIsBusiness: "recipient_is_business",
+        addressImporter: "address_importer",
+        contentsType: "contents_type",
+        eelPfc: "eel_pfc",
+        nonDeliveryOption: "non_delivery_option",
+      });
+    }),
+  )
 );
 
 export function customsDeclarationCreateRequestToJSON(

@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   AddressCompleteCreateRequest,
   AddressCompleteCreateRequest$Outbound,
@@ -17,22 +18,14 @@ import {
 import { Parcel, Parcel$Outbound, Parcel$outboundSchema } from "./parcel.js";
 
 /**
- * The sender address, which includes your name, company name, street address, city, state, zip code,
- *
- * @remarks
- * country, phone number, and email address (strings). Special characters should not be included in
- * any address element, especially name, company, and email.
+ * The sender address, which includes your name, company name, street address, city, state, zip code, country, phone number, and email address (strings). Special characters should not be included in any address element, especially name, company, and email.
  */
 export type LiveRateCreateRequestAddressFrom =
   | AddressCompleteCreateRequest
   | string;
 
 /**
- * The recipient address, which includes the recipient's name, company name, street address, city, state, zip code,
- *
- * @remarks
- * country, phone number, and email address (strings). Special characters should not be included in
- * any address element, especially name, company, and email.
+ * The recipient address, which includes the recipient's name, company name, street address, city, state, zip code, country, phone number, and email address (strings). Special characters should not be included in any address element, especially name, company, and email.
  */
 export type LiveRateCreateRequestAddressTo =
   | AddressCompleteCreateRequest
@@ -45,19 +38,11 @@ export type LiveRateCreateRequestParcel = Parcel | string;
 
 export type LiveRateCreateRequest = {
   /**
-   * The sender address, which includes your name, company name, street address, city, state, zip code,
-   *
-   * @remarks
-   * country, phone number, and email address (strings). Special characters should not be included in
-   * any address element, especially name, company, and email.
+   * The sender address, which includes your name, company name, street address, city, state, zip code, country, phone number, and email address (strings). Special characters should not be included in any address element, especially name, company, and email.
    */
   addressFrom?: AddressCompleteCreateRequest | string | undefined;
   /**
-   * The recipient address, which includes the recipient's name, company name, street address, city, state, zip code,
-   *
-   * @remarks
-   * country, phone number, and email address (strings). Special characters should not be included in
-   * any address element, especially name, company, and email.
+   * The recipient address, which includes the recipient's name, company name, street address, city, state, zip code, country, phone number, and email address (strings). Special characters should not be included in any address element, especially name, company, and email.
    */
   addressTo: AddressCompleteCreateRequest | string;
   /**
@@ -79,7 +64,9 @@ export type LiveRateCreateRequestAddressFrom$Outbound =
 export const LiveRateCreateRequestAddressFrom$outboundSchema: z.ZodMiniType<
   LiveRateCreateRequestAddressFrom$Outbound,
   LiveRateCreateRequestAddressFrom
-> = z.union([AddressCompleteCreateRequest$outboundSchema, z.string()]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([AddressCompleteCreateRequest$outboundSchema, z.string()])
+);
 
 export function liveRateCreateRequestAddressFromToJSON(
   liveRateCreateRequestAddressFrom: LiveRateCreateRequestAddressFrom,
@@ -100,7 +87,9 @@ export type LiveRateCreateRequestAddressTo$Outbound =
 export const LiveRateCreateRequestAddressTo$outboundSchema: z.ZodMiniType<
   LiveRateCreateRequestAddressTo$Outbound,
   LiveRateCreateRequestAddressTo
-> = z.union([AddressCompleteCreateRequest$outboundSchema, z.string()]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([AddressCompleteCreateRequest$outboundSchema, z.string()])
+);
 
 export function liveRateCreateRequestAddressToToJSON(
   liveRateCreateRequestAddressTo: LiveRateCreateRequestAddressTo,
@@ -119,7 +108,9 @@ export type LiveRateCreateRequestParcel$Outbound = Parcel$Outbound | string;
 export const LiveRateCreateRequestParcel$outboundSchema: z.ZodMiniType<
   LiveRateCreateRequestParcel$Outbound,
   LiveRateCreateRequestParcel
-> = z.union([Parcel$outboundSchema, z.string()]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([Parcel$outboundSchema, z.string()])
+);
 
 export function liveRateCreateRequestParcelToJSON(
   liveRateCreateRequestParcel: LiveRateCreateRequestParcel,
@@ -143,25 +134,27 @@ export type LiveRateCreateRequest$Outbound = {
 export const LiveRateCreateRequest$outboundSchema: z.ZodMiniType<
   LiveRateCreateRequest$Outbound,
   LiveRateCreateRequest
-> = z.pipe(
-  z.object({
-    addressFrom: z.optional(
-      z.union([AddressCompleteCreateRequest$outboundSchema, z.string()]),
-    ),
-    addressTo: z.union([
-      AddressCompleteCreateRequest$outboundSchema,
-      z.string(),
-    ]),
-    lineItems: z.array(LineItem$outboundSchema),
-    parcel: z.optional(z.union([Parcel$outboundSchema, z.string()])),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      addressFrom: "address_from",
-      addressTo: "address_to",
-      lineItems: "line_items",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      addressFrom: z.optional(
+        z.union([AddressCompleteCreateRequest$outboundSchema, z.string()]),
+      ),
+      addressTo: z.union([
+        AddressCompleteCreateRequest$outboundSchema,
+        z.string(),
+      ]),
+      lineItems: z.array(LineItem$outboundSchema),
+      parcel: z.optional(z.union([Parcel$outboundSchema, z.string()])),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        addressFrom: "address_from",
+        addressTo: "address_to",
+        lineItems: "line_items",
+      });
+    }),
+  )
 );
 
 export function liveRateCreateRequestToJSON(

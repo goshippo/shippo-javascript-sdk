@@ -4,12 +4,17 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type GetBatchGlobals = {
   /**
    * Optional string used to pick a non-default API version to use. See our [API version](https://docs.goshippo.com/docs/api_concepts/apiversioning/) guide.
    */
   shippoApiVersion?: string | undefined;
+  /**
+   * Optional. The object ID of a Managed Shippo Account. Platform accounts set this to make the request on behalf of one of their managed accounts. See the [Platform accounts guide](https://docs.goshippo.com/platform-accounts/platform-using-accounts).
+   */
+  shippoAccountId?: string | undefined;
 };
 
 export type GetBatchRequest = {
@@ -38,17 +43,19 @@ export type GetBatchRequest$Outbound = {
 export const GetBatchRequest$outboundSchema: z.ZodMiniType<
   GetBatchRequest$Outbound,
   GetBatchRequest
-> = z.pipe(
-  z.object({
-    batchId: z.string(),
-    page: z._default(z.int(), 1),
-    results: z._default(z.int(), 5),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      batchId: "BatchId",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      batchId: z.string(),
+      page: z._default(z.int(), 1),
+      results: z._default(z.int(), 5),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        batchId: "BatchId",
+      });
+    }),
+  )
 );
 
 export function getBatchRequestToJSON(

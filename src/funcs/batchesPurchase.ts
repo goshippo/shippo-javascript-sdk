@@ -9,9 +9,8 @@ import { matchStatusCode } from "../lib/http.js";
 import * as M from "../lib/matchers.js";
 import { compactMap } from "../lib/primitives.js";
 import { safeParse } from "../lib/schemas.js";
-import { RequestOptions } from "../lib/sdks.js";
+import { encodePath, RequestOptions } from "../lib/sdks.js";
 import { extractSecurity, resolveGlobalSecurity } from "../lib/security.js";
-import { pathToFunc } from "../lib/url.js";
 import * as components from "../models/components/index.js";
 import {
   ConnectionError,
@@ -33,8 +32,7 @@ import { Result } from "../types/fp.js";
  * @remarks
  * Purchases an existing batch with a status of `VALID`.
  * Once you send a POST request to the purchase endpoint the batch status will change to `PURCHASING`.
- * When all the shipments are purchased, the status will change to `PURCHASED` and you will receive a
- * `batch_purchased` webhook indicating that the batch has been purchased
+ * When all the shipments are purchased, the status will change to `PURCHASED` and you will receive a `batch_purchased` webhook indicating that the batch has been purchased.
  */
 export function batchesPurchase(
   client: ShippoCore,
@@ -101,10 +99,19 @@ async function $do(
       charEncoding: "percent",
     }),
   };
-  const path = pathToFunc("/batches/{BatchId}/purchase")(pathParams);
+  const pathResult = encodePath("/batches/{BatchId}/purchase", pathParams);
+  if (!pathResult.ok) {
+    return [pathResult, { status: "invalid" }];
+  }
+  const path = pathResult.value;
 
   const headers = new Headers(compactMap({
     Accept: "application/json",
+    "SHIPPO-ACCOUNT-ID": encodeSimple(
+      "SHIPPO-ACCOUNT-ID",
+      client._options.shippoAccountId,
+      { explode: false, charEncoding: "none" },
+    ),
     "SHIPPO-API-VERSION": encodeSimple(
       "SHIPPO-API-VERSION",
       client._options.shippoApiVersion,

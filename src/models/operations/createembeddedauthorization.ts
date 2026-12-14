@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import * as components from "../components/index.js";
 
 export type CreateEmbeddedAuthorizationGlobals = {
@@ -20,10 +21,7 @@ export type CreateEmbeddedAuthorizationSecurity = {
 
 export type CreateEmbeddedAuthorizationRequest = {
   /**
-   * Optional. The object ID of a Managed Shippo Account. Platform accounts set this to
-   *
-   * @remarks
-   * mint a JWT scoped to one of their managed accounts.
+   * Optional. The object ID of a Managed Shippo Account. Platform accounts set this to mint a JWT scoped to one of their managed accounts. `Shippo-Account-Id` and `SHIPPO-ACCOUNT-ID` are the same header.
    */
   shippoAccountId?: string | undefined;
   /**
@@ -42,16 +40,18 @@ export type CreateEmbeddedAuthorizationSecurity$Outbound = {
 export const CreateEmbeddedAuthorizationSecurity$outboundSchema: z.ZodMiniType<
   CreateEmbeddedAuthorizationSecurity$Outbound,
   CreateEmbeddedAuthorizationSecurity
-> = z.pipe(
-  z.object({
-    apiKeyHeader: z.optional(z.string()),
-    shippoOAuth: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      apiKeyHeader: "APIKeyHeader",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      apiKeyHeader: z.optional(z.string()),
+      shippoOAuth: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        apiKeyHeader: "APIKeyHeader",
+      });
+    }),
+  )
 );
 
 export function createEmbeddedAuthorizationSecurityToJSON(
@@ -66,7 +66,7 @@ export function createEmbeddedAuthorizationSecurityToJSON(
 
 /** @internal */
 export type CreateEmbeddedAuthorizationRequest$Outbound = {
-  "SHIPPO-ACCOUNT-ID"?: string | undefined;
+  "Shippo-Account-Id"?: string | undefined;
   EmbeddedAuthorizationRequest:
     components.EmbeddedAuthorizationRequest$Outbound;
 };
@@ -75,18 +75,20 @@ export type CreateEmbeddedAuthorizationRequest$Outbound = {
 export const CreateEmbeddedAuthorizationRequest$outboundSchema: z.ZodMiniType<
   CreateEmbeddedAuthorizationRequest$Outbound,
   CreateEmbeddedAuthorizationRequest
-> = z.pipe(
-  z.object({
-    shippoAccountId: z.optional(z.string()),
-    embeddedAuthorizationRequest:
-      components.EmbeddedAuthorizationRequest$outboundSchema,
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      shippoAccountId: "SHIPPO-ACCOUNT-ID",
-      embeddedAuthorizationRequest: "EmbeddedAuthorizationRequest",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      shippoAccountId: z.optional(z.string()),
+      embeddedAuthorizationRequest:
+        components.EmbeddedAuthorizationRequest$outboundSchema,
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        shippoAccountId: "Shippo-Account-Id",
+        embeddedAuthorizationRequest: "EmbeddedAuthorizationRequest",
+      });
+    }),
+  )
 );
 
 export function createEmbeddedAuthorizationRequestToJSON(

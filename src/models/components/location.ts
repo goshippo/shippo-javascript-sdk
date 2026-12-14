@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
@@ -16,10 +16,7 @@ import {
 } from "./addresscompletecreaterequest.js";
 
 /**
- * Where your parcels will be available for pickup. "Security Deck" and "Shipping Dock" are only
- *
- * @remarks
- * supported for DHL Express.
+ * Where your parcels will be available for pickup. "Security Deck" and "Shipping Dock" are only supported for DHL Express.
  */
 export const BuildingLocationType = {
   BackDoor: "Back Door",
@@ -36,10 +33,7 @@ export const BuildingLocationType = {
   SideDoor: "Side Door",
 } as const;
 /**
- * Where your parcels will be available for pickup. "Security Deck" and "Shipping Dock" are only
- *
- * @remarks
- * supported for DHL Express.
+ * Where your parcels will be available for pickup. "Security Deck" and "Shipping Dock" are only supported for DHL Express.
  */
 export type BuildingLocationType = ClosedEnum<typeof BuildingLocationType>;
 
@@ -64,18 +58,11 @@ export type BuildingType = ClosedEnum<typeof BuildingType>;
  */
 export type Location = {
   /**
-   * The pickup address, which includes your name, company name, street address, city, state, zip code,
-   *
-   * @remarks
-   * country, phone number, and email address (strings). Special characters should not be included in
-   * any address element, especially name, company, and email.
+   * The pickup address, which includes your name, company name, street address, city, state, zip code, country, phone number, and email address (strings). Special characters should not be included in any address element, especially name, company, and email.
    */
   address: AddressCompleteCreateRequest;
   /**
-   * Where your parcels will be available for pickup. "Security Deck" and "Shipping Dock" are only
-   *
-   * @remarks
-   * supported for DHL Express.
+   * Where your parcels will be available for pickup. "Security Deck" and "Shipping Dock" are only supported for DHL Express.
    */
   buildingLocationType: BuildingLocationType;
   /**
@@ -91,34 +78,37 @@ export type Location = {
 /** @internal */
 export const BuildingLocationType$inboundSchema: z.ZodMiniEnum<
   typeof BuildingLocationType
-> = z.enum(BuildingLocationType);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(BuildingLocationType));
 /** @internal */
 export const BuildingLocationType$outboundSchema: z.ZodMiniEnum<
   typeof BuildingLocationType
 > = BuildingLocationType$inboundSchema;
 
 /** @internal */
-export const BuildingType$inboundSchema: z.ZodMiniEnum<typeof BuildingType> = z
-  .enum(BuildingType);
+export const BuildingType$inboundSchema: z.ZodMiniEnum<typeof BuildingType> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(BuildingType));
 /** @internal */
 export const BuildingType$outboundSchema: z.ZodMiniEnum<typeof BuildingType> =
   BuildingType$inboundSchema;
 
 /** @internal */
-export const Location$inboundSchema: z.ZodMiniType<Location, unknown> = z.pipe(
-  z.object({
-    address: AddressCompleteCreateRequest$inboundSchema,
-    building_location_type: BuildingLocationType$inboundSchema,
-    building_type: z.optional(BuildingType$inboundSchema),
-    instructions: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "building_location_type": "buildingLocationType",
-      "building_type": "buildingType",
-    });
-  }),
-);
+export const Location$inboundSchema: z.ZodMiniType<Location, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        address: AddressCompleteCreateRequest$inboundSchema,
+        building_location_type: BuildingLocationType$inboundSchema,
+        building_type: z.optional(BuildingType$inboundSchema),
+        instructions: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "building_location_type": "buildingLocationType",
+          "building_type": "buildingType",
+        });
+      }),
+    )
+  );
 /** @internal */
 export type Location$Outbound = {
   address: AddressCompleteCreateRequest$Outbound;
@@ -131,19 +121,21 @@ export type Location$Outbound = {
 export const Location$outboundSchema: z.ZodMiniType<
   Location$Outbound,
   Location
-> = z.pipe(
-  z.object({
-    address: AddressCompleteCreateRequest$outboundSchema,
-    buildingLocationType: BuildingLocationType$outboundSchema,
-    buildingType: z.optional(BuildingType$outboundSchema),
-    instructions: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      buildingLocationType: "building_location_type",
-      buildingType: "building_type",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      address: AddressCompleteCreateRequest$outboundSchema,
+      buildingLocationType: BuildingLocationType$outboundSchema,
+      buildingType: z.optional(BuildingType$outboundSchema),
+      instructions: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        buildingLocationType: "building_location_type",
+        buildingType: "building_type",
+      });
+    }),
+  )
 );
 
 export function locationToJSON(location: Location): string {

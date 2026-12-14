@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ShippoError } from "./shippoerror.js";
 
 /**
@@ -113,8 +114,35 @@ export class InitiateOauth2SigninResponseBody extends ShippoError {
 
 /** @internal */
 export const InitiateOauth2SigninCarrierAccountsResponseBody$inboundSchema:
-  z.ZodMiniType<InitiateOauth2SigninCarrierAccountsResponseBody, unknown> = z
-    .pipe(
+  z.ZodMiniType<InitiateOauth2SigninCarrierAccountsResponseBody, unknown> =
+    /* @__PURE__ */ lazySchema$(() =>
+      z.pipe(
+        z.object({
+          title: z.optional(z.string()),
+          detail: z.optional(z.string()),
+          request$: z.custom<Request>(x => x instanceof Request),
+          response$: z.custom<Response>(x => x instanceof Response),
+          body$: z.string(),
+        }),
+        z.transform((v) => {
+          const { request$, response$, body$, ...data } = v;
+
+          return new InitiateOauth2SigninCarrierAccountsResponseBody(data, {
+            request: request$,
+            response: response$,
+            body: body$,
+          });
+        }),
+      )
+    );
+
+/** @internal */
+export const InitiateOauth2SigninCarrierAccountsResponseResponseBody$inboundSchema:
+  z.ZodMiniType<
+    InitiateOauth2SigninCarrierAccountsResponseResponseBody,
+    unknown
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
       z.object({
         title: z.optional(z.string()),
         detail: z.optional(z.string()),
@@ -123,20 +151,22 @@ export const InitiateOauth2SigninCarrierAccountsResponseBody$inboundSchema:
         body$: z.string(),
       }),
       z.transform((v) => {
-        return new InitiateOauth2SigninCarrierAccountsResponseBody(v, {
-          request: v.request$,
-          response: v.response$,
-          body: v.body$,
-        });
+        const { request$, response$, body$, ...data } = v;
+
+        return new InitiateOauth2SigninCarrierAccountsResponseResponseBody(
+          data,
+          { request: request$, response: response$, body: body$ },
+        );
       }),
-    );
+    )
+  );
 
 /** @internal */
-export const InitiateOauth2SigninCarrierAccountsResponseResponseBody$inboundSchema:
-  z.ZodMiniType<
-    InitiateOauth2SigninCarrierAccountsResponseResponseBody,
-    unknown
-  > = z.pipe(
+export const InitiateOauth2SigninResponseBody$inboundSchema: z.ZodMiniType<
+  InitiateOauth2SigninResponseBody,
+  unknown
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
     z.object({
       title: z.optional(z.string()),
       detail: z.optional(z.string()),
@@ -145,31 +175,13 @@ export const InitiateOauth2SigninCarrierAccountsResponseResponseBody$inboundSche
       body$: z.string(),
     }),
     z.transform((v) => {
-      return new InitiateOauth2SigninCarrierAccountsResponseResponseBody(v, {
-        request: v.request$,
-        response: v.response$,
-        body: v.body$,
+      const { request$, response$, body$, ...data } = v;
+
+      return new InitiateOauth2SigninResponseBody(data, {
+        request: request$,
+        response: response$,
+        body: body$,
       });
     }),
-  );
-
-/** @internal */
-export const InitiateOauth2SigninResponseBody$inboundSchema: z.ZodMiniType<
-  InitiateOauth2SigninResponseBody,
-  unknown
-> = z.pipe(
-  z.object({
-    title: z.optional(z.string()),
-    detail: z.optional(z.string()),
-    request$: z.custom<Request>(x => x instanceof Request),
-    response$: z.custom<Response>(x => x instanceof Response),
-    body$: z.string(),
-  }),
-  z.transform((v) => {
-    return new InitiateOauth2SigninResponseBody(v, {
-      request: v.request$,
-      response: v.response$,
-      body: v.body$,
-    });
-  }),
+  )
 );

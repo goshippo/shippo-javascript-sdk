@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 
 /**
@@ -196,5 +197,5 @@ export const CarriersEnum = {
 export type CarriersEnum = ClosedEnum<typeof CarriersEnum>;
 
 /** @internal */
-export const CarriersEnum$outboundSchema: z.ZodMiniEnum<typeof CarriersEnum> = z
-  .enum(CarriersEnum);
+export const CarriersEnum$outboundSchema: z.ZodMiniEnum<typeof CarriersEnum> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(CarriersEnum));

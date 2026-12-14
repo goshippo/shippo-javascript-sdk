@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -47,8 +47,7 @@ export type CoreRate = {
    * Service level name, e.g. `Priority Mail` or `FedEx Ground®`.
    *
    * @remarks
-   * A service level commonly defines the transit time of a Shipment (e.g., Express vs. Standard),
-   * along with other properties.  These names vary depending on the provider.
+   * A service level commonly defines the transit time of a Shipment (e.g., Express vs. Standard), along with other properties. These names vary depending on the provider.
    * See [Service Levels](/shippoapi/public-api/service-levels).
    */
   servicelevelName?: string | undefined;
@@ -62,29 +61,32 @@ export type CoreRate = {
 };
 
 /** @internal */
-export const CoreRate$inboundSchema: z.ZodMiniType<CoreRate, unknown> = z.pipe(
-  z.object({
-    amount: z.optional(z.string()),
-    amount_local: z.optional(z.string()),
-    currency: z.optional(z.string()),
-    currency_local: z.optional(z.string()),
-    object_id: z.optional(z.string()),
-    provider: z.optional(z.string()),
-    carrier_account: z.optional(z.string()),
-    servicelevel_name: z.optional(z.string()),
-    servicelevel_token: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "amount_local": "amountLocal",
-      "currency_local": "currencyLocal",
-      "object_id": "objectId",
-      "carrier_account": "carrierAccount",
-      "servicelevel_name": "servicelevelName",
-      "servicelevel_token": "servicelevelToken",
-    });
-  }),
-);
+export const CoreRate$inboundSchema: z.ZodMiniType<CoreRate, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        amount: z.optional(z.string()),
+        amount_local: z.optional(z.string()),
+        currency: z.optional(z.string()),
+        currency_local: z.optional(z.string()),
+        object_id: z.optional(z.string()),
+        provider: z.optional(z.string()),
+        carrier_account: z.optional(z.string()),
+        servicelevel_name: z.optional(z.string()),
+        servicelevel_token: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "amount_local": "amountLocal",
+          "currency_local": "currencyLocal",
+          "object_id": "objectId",
+          "carrier_account": "carrierAccount",
+          "servicelevel_name": "servicelevelName",
+          "servicelevel_token": "servicelevelToken",
+        });
+      }),
+    )
+  );
 /** @internal */
 export type CoreRate$Outbound = {
   amount?: string | undefined;
@@ -102,28 +104,30 @@ export type CoreRate$Outbound = {
 export const CoreRate$outboundSchema: z.ZodMiniType<
   CoreRate$Outbound,
   CoreRate
-> = z.pipe(
-  z.object({
-    amount: z.optional(z.string()),
-    amountLocal: z.optional(z.string()),
-    currency: z.optional(z.string()),
-    currencyLocal: z.optional(z.string()),
-    objectId: z.optional(z.string()),
-    provider: z.optional(z.string()),
-    carrierAccount: z.optional(z.string()),
-    servicelevelName: z.optional(z.string()),
-    servicelevelToken: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      amountLocal: "amount_local",
-      currencyLocal: "currency_local",
-      objectId: "object_id",
-      carrierAccount: "carrier_account",
-      servicelevelName: "servicelevel_name",
-      servicelevelToken: "servicelevel_token",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      amount: z.optional(z.string()),
+      amountLocal: z.optional(z.string()),
+      currency: z.optional(z.string()),
+      currencyLocal: z.optional(z.string()),
+      objectId: z.optional(z.string()),
+      provider: z.optional(z.string()),
+      carrierAccount: z.optional(z.string()),
+      servicelevelName: z.optional(z.string()),
+      servicelevelToken: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        amountLocal: "amount_local",
+        currencyLocal: "currency_local",
+        objectId: "object_id",
+        carrierAccount: "carrier_account",
+        servicelevelName: "servicelevel_name",
+        servicelevelToken: "servicelevel_token",
+      });
+    }),
+  )
 );
 
 export function coreRateToJSON(coreRate: CoreRate): string {

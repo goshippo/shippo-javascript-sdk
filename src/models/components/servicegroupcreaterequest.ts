@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   ServiceGroupAccountAndServiceLevel,
   ServiceGroupAccountAndServiceLevel$Outbound,
@@ -20,13 +21,7 @@ export type ServiceGroupCreateRequest = {
    */
   description: string;
   /**
-   * String representation of an amount to be returned as the flat rate
-   *
-   * @remarks
-   * if 1. The service group is of type `LIVE_RATE` and no matching rates
-   * were found; or 2. The service group is of type `FLAT_RATE`. Either
-   * integers or decimals are accepted. Required unless type is
-   * `FREE_SHIPPING`
+   * String representation of an amount to be returned as the flat rate if 1. The service group is of type `LIVE_RATE` and no matching rates were found; or 2. The service group is of type `FLAT_RATE`. Either integers or decimals are accepted. Required unless type is `FREE_SHIPPING`
    */
   flatRate?: string | undefined;
   /**
@@ -38,11 +33,7 @@ export type ServiceGroupCreateRequest = {
    */
   freeShippingThresholdCurrency?: string | undefined;
   /**
-   * For service groups of type `FREE_SHIPPING`, this field must be required to configure the minimum
-   *
-   * @remarks
-   * cart total (total cost of items in the cart) for this service group to be returned for rates at
-   * checkout. Optional unless type is `FREE_SHIPPING`
+   * For service groups of type `FREE_SHIPPING`, this field must be required to configure the minimum cart total (total cost of items in the cart) for this service group to be returned for rates at checkout. Optional unless type is `FREE_SHIPPING`
    */
   freeShippingThresholdMin?: string | undefined;
   /**
@@ -83,28 +74,30 @@ export type ServiceGroupCreateRequest$Outbound = {
 export const ServiceGroupCreateRequest$outboundSchema: z.ZodMiniType<
   ServiceGroupCreateRequest$Outbound,
   ServiceGroupCreateRequest
-> = z.pipe(
-  z.object({
-    description: z.string(),
-    flatRate: z.optional(z.string()),
-    flatRateCurrency: z.optional(z.string()),
-    freeShippingThresholdCurrency: z.optional(z.string()),
-    freeShippingThresholdMin: z.optional(z.string()),
-    name: z.string(),
-    rateAdjustment: z.optional(z.int()),
-    type: ServiceGroupTypeEnum$outboundSchema,
-    serviceLevels: z.array(ServiceGroupAccountAndServiceLevel$outboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      flatRate: "flat_rate",
-      flatRateCurrency: "flat_rate_currency",
-      freeShippingThresholdCurrency: "free_shipping_threshold_currency",
-      freeShippingThresholdMin: "free_shipping_threshold_min",
-      rateAdjustment: "rate_adjustment",
-      serviceLevels: "service_levels",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      description: z.string(),
+      flatRate: z.optional(z.string()),
+      flatRateCurrency: z.optional(z.string()),
+      freeShippingThresholdCurrency: z.optional(z.string()),
+      freeShippingThresholdMin: z.optional(z.string()),
+      name: z.string(),
+      rateAdjustment: z.optional(z.int()),
+      type: ServiceGroupTypeEnum$outboundSchema,
+      serviceLevels: z.array(ServiceGroupAccountAndServiceLevel$outboundSchema),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        flatRate: "flat_rate",
+        flatRateCurrency: "flat_rate_currency",
+        freeShippingThresholdCurrency: "free_shipping_threshold_currency",
+        freeShippingThresholdMin: "free_shipping_threshold_min",
+        rateAdjustment: "rate_adjustment",
+        serviceLevels: "service_levels",
+      });
+    }),
+  )
 );
 
 export function serviceGroupCreateRequestToJSON(

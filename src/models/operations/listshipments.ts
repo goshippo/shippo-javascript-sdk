@@ -4,12 +4,17 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type ListShipmentsGlobals = {
   /**
    * Optional string used to pick a non-default API version to use. See our [API version](https://docs.goshippo.com/docs/api_concepts/apiversioning/) guide.
    */
   shippoApiVersion?: string | undefined;
+  /**
+   * Optional. The object ID of a Managed Shippo Account. Platform accounts set this to make the request on behalf of one of their managed accounts. See the [Platform accounts guide](https://docs.goshippo.com/platform-accounts/platform-using-accounts).
+   */
+  shippoAccountId?: string | undefined;
 };
 
 export type ListShipmentsRequest = {
@@ -58,25 +63,27 @@ export type ListShipmentsRequest$Outbound = {
 export const ListShipmentsRequest$outboundSchema: z.ZodMiniType<
   ListShipmentsRequest$Outbound,
   ListShipmentsRequest
-> = z.pipe(
-  z.object({
-    pageToken: z.optional(z.string()),
-    page: z._default(z.int(), 1),
-    results: z._default(z.int(), 25),
-    objectCreatedGt: z.optional(z.string()),
-    objectCreatedGte: z.optional(z.string()),
-    objectCreatedLt: z.optional(z.string()),
-    objectCreatedLte: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      pageToken: "page_token",
-      objectCreatedGt: "object_created_gt",
-      objectCreatedGte: "object_created_gte",
-      objectCreatedLt: "object_created_lt",
-      objectCreatedLte: "object_created_lte",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      pageToken: z.optional(z.string()),
+      page: z._default(z.int(), 1),
+      results: z._default(z.int(), 25),
+      objectCreatedGt: z.optional(z.string()),
+      objectCreatedGte: z.optional(z.string()),
+      objectCreatedLt: z.optional(z.string()),
+      objectCreatedLte: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        pageToken: "page_token",
+        objectCreatedGt: "object_created_gt",
+        objectCreatedGte: "object_created_gte",
+        objectCreatedLt: "object_created_lt",
+        objectCreatedLte: "object_created_lte",
+      });
+    }),
+  )
 );
 
 export function listShipmentsRequestToJSON(

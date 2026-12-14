@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type CarrierAccountRoyalMailCreateRequestParameters = {
   /**
@@ -32,19 +33,21 @@ export const CarrierAccountRoyalMailCreateRequestParameters$outboundSchema:
   z.ZodMiniType<
     CarrierAccountRoyalMailCreateRequestParameters$Outbound,
     CarrierAccountRoyalMailCreateRequestParameters
-  > = z.pipe(
-    z.object({
-      clientId: z.string(),
-      clientSecret: z.string(),
-      partnerToken: z.string(),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        clientId: "client_id",
-        clientSecret: "client_secret",
-        partnerToken: "partner_token",
-      });
-    }),
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        clientId: z.string(),
+        clientSecret: z.string(),
+        partnerToken: z.string(),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          clientId: "client_id",
+          clientSecret: "client_secret",
+          partnerToken: "partner_token",
+        });
+      }),
+    )
   );
 
 export function carrierAccountRoyalMailCreateRequestParametersToJSON(

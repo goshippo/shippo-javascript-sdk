@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -24,12 +24,14 @@ export type AddressValidationResultsMessage = {
 export const AddressValidationResultsMessage$inboundSchema: z.ZodMiniType<
   AddressValidationResultsMessage,
   unknown
-> = z.object({
-  code: z.optional(z.string()),
-  source: z.optional(z.string()),
-  text: z.optional(z.string()),
-  type: z.optional(z.string()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    code: z.optional(z.string()),
+    source: z.optional(z.string()),
+    text: z.optional(z.string()),
+    type: z.optional(z.string()),
+  })
+);
 
 export function addressValidationResultsMessageFromJSON(
   jsonString: string,

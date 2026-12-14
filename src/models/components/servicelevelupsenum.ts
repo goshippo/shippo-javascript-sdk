@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 
 /**
@@ -99,7 +100,7 @@ export type ServiceLevelUPSEnum = ClosedEnum<typeof ServiceLevelUPSEnum>;
 /** @internal */
 export const ServiceLevelUPSEnum$inboundSchema: z.ZodMiniEnum<
   typeof ServiceLevelUPSEnum
-> = z.enum(ServiceLevelUPSEnum);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(ServiceLevelUPSEnum));
 /** @internal */
 export const ServiceLevelUPSEnum$outboundSchema: z.ZodMiniEnum<
   typeof ServiceLevelUPSEnum

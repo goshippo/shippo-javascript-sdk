@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Decimal as Decimal$ } from "../../types/decimal.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
@@ -31,7 +31,7 @@ export type VerificationOption = ClosedEnum<typeof VerificationOption>;
  * @remarks
  *
  * Fields also must consider:
- * - Not providing a *fields* in parameters will not result in a change to any configured value
+ * - Not providing a *field* in parameters will not result in a change to any configured value
  * - Providing a value in a *masked field* with ****** (exactly 6 asterisks) will not change the configured value
  * - Providing *field* with null will clear the configured value
  * - Providing *field* with any other value will change the configured value and may affect the behavior of the account.
@@ -102,7 +102,7 @@ export type FedExConnectExistingOwnAccountParameters = {
 /** @internal */
 export const VerificationOption$inboundSchema: z.ZodMiniEnum<
   typeof VerificationOption
-> = z.enum(VerificationOption);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(VerificationOption));
 /** @internal */
 export const VerificationOption$outboundSchema: z.ZodMiniEnum<
   typeof VerificationOption
@@ -110,49 +110,51 @@ export const VerificationOption$outboundSchema: z.ZodMiniEnum<
 
 /** @internal */
 export const FedExConnectExistingOwnAccountParameters$inboundSchema:
-  z.ZodMiniType<FedExConnectExistingOwnAccountParameters, unknown> = z.pipe(
-    z.object({
-      first_name: z.string(),
-      last_name: z.string(),
-      phone_number: z.string(),
-      from_address_st: z.string(),
-      from_address_city: z.string(),
-      from_address_state: z.string(),
-      from_address_zip: z.string(),
-      from_address_country_iso2: z.string(),
-      use_multi_factor_registration: z.boolean(),
-      verification_option: VerificationOption$inboundSchema,
-      verification_pin: z.optional(z.string()),
-      verification_invoice_number: z.optional(z.string()),
-      verification_invoice_amount: z.optional(
-        z.pipe(z.string(), z.transform(v => new Decimal$(v))),
-      ),
-      verification_invoice_date: z.optional(z.pipe(
-        z.string(),
-        z.transform(v => new RFCDate(v)),
-      )),
-      verification_invoice_currency: z.optional(z.string()),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        "first_name": "firstName",
-        "last_name": "lastName",
-        "phone_number": "phoneNumber",
-        "from_address_st": "fromAddressSt",
-        "from_address_city": "fromAddressCity",
-        "from_address_state": "fromAddressState",
-        "from_address_zip": "fromAddressZip",
-        "from_address_country_iso2": "fromAddressCountryIso2",
-        "use_multi_factor_registration": "useMultiFactorRegistration",
-        "verification_option": "verificationOption",
-        "verification_pin": "verificationPin",
-        "verification_invoice_number": "verificationInvoiceNumber",
-        "verification_invoice_amount": "verificationInvoiceAmount",
-        "verification_invoice_date": "verificationInvoiceDate",
-        "verification_invoice_currency": "verificationInvoiceCurrency",
-      });
-    }),
-  );
+  z.ZodMiniType<FedExConnectExistingOwnAccountParameters, unknown> =
+    /* @__PURE__ */ lazySchema$(() =>
+      z.pipe(
+        z.object({
+          first_name: z.string(),
+          last_name: z.string(),
+          phone_number: z.string(),
+          from_address_st: z.string(),
+          from_address_city: z.string(),
+          from_address_state: z.string(),
+          from_address_zip: z.string(),
+          from_address_country_iso2: z.string(),
+          use_multi_factor_registration: z.boolean(),
+          verification_option: VerificationOption$inboundSchema,
+          verification_pin: z.optional(z.string()),
+          verification_invoice_number: z.optional(z.string()),
+          verification_invoice_amount: z.optional(
+            z.pipe(z.string(), z.transform(v => new Decimal$(v))),
+          ),
+          verification_invoice_date: z.optional(
+            z.pipe(z.string(), z.transform(v => new RFCDate(v))),
+          ),
+          verification_invoice_currency: z.optional(z.string()),
+        }),
+        z.transform((v) => {
+          return remap$(v, {
+            "first_name": "firstName",
+            "last_name": "lastName",
+            "phone_number": "phoneNumber",
+            "from_address_st": "fromAddressSt",
+            "from_address_city": "fromAddressCity",
+            "from_address_state": "fromAddressState",
+            "from_address_zip": "fromAddressZip",
+            "from_address_country_iso2": "fromAddressCountryIso2",
+            "use_multi_factor_registration": "useMultiFactorRegistration",
+            "verification_option": "verificationOption",
+            "verification_pin": "verificationPin",
+            "verification_invoice_number": "verificationInvoiceNumber",
+            "verification_invoice_amount": "verificationInvoiceAmount",
+            "verification_invoice_date": "verificationInvoiceDate",
+            "verification_invoice_currency": "verificationInvoiceCurrency",
+          });
+        }),
+      )
+    );
 /** @internal */
 export type FedExConnectExistingOwnAccountParameters$Outbound = {
   first_name: string;
@@ -177,53 +179,58 @@ export const FedExConnectExistingOwnAccountParameters$outboundSchema:
   z.ZodMiniType<
     FedExConnectExistingOwnAccountParameters$Outbound,
     FedExConnectExistingOwnAccountParameters
-  > = z.pipe(
-    z.object({
-      firstName: z.string(),
-      lastName: z.string(),
-      phoneNumber: z.string(),
-      fromAddressSt: z.string(),
-      fromAddressCity: z.string(),
-      fromAddressState: z.string(),
-      fromAddressZip: z.string(),
-      fromAddressCountryIso2: z.string(),
-      useMultiFactorRegistration: z.boolean(),
-      verificationOption: VerificationOption$outboundSchema,
-      verificationPin: z.optional(z.string()),
-      verificationInvoiceNumber: z.optional(z.string()),
-      verificationInvoiceAmount: z.optional(
-        z.pipe(
-          z.union([z.custom<Decimal$>(x => x instanceof Decimal$), z.number()]),
-          z.transform(v =>
-            `${v}`
+  > = /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        firstName: z.string(),
+        lastName: z.string(),
+        phoneNumber: z.string(),
+        fromAddressSt: z.string(),
+        fromAddressCity: z.string(),
+        fromAddressState: z.string(),
+        fromAddressZip: z.string(),
+        fromAddressCountryIso2: z.string(),
+        useMultiFactorRegistration: z.boolean(),
+        verificationOption: VerificationOption$outboundSchema,
+        verificationPin: z.optional(z.string()),
+        verificationInvoiceNumber: z.optional(z.string()),
+        verificationInvoiceAmount: z.optional(
+          z.pipe(
+            z.union([
+              z.custom<Decimal$>(x => x instanceof Decimal$),
+              z.number(),
+            ]),
+            z.transform(v => `${v}`),
           ),
         ),
-      ),
-      verificationInvoiceDate: z.optional(z.pipe(
-        z.custom<RFCDate>(x => x instanceof RFCDate),
-        z.transform(v => v.toString()),
-      )),
-      verificationInvoiceCurrency: z.optional(z.string()),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        firstName: "first_name",
-        lastName: "last_name",
-        phoneNumber: "phone_number",
-        fromAddressSt: "from_address_st",
-        fromAddressCity: "from_address_city",
-        fromAddressState: "from_address_state",
-        fromAddressZip: "from_address_zip",
-        fromAddressCountryIso2: "from_address_country_iso2",
-        useMultiFactorRegistration: "use_multi_factor_registration",
-        verificationOption: "verification_option",
-        verificationPin: "verification_pin",
-        verificationInvoiceNumber: "verification_invoice_number",
-        verificationInvoiceAmount: "verification_invoice_amount",
-        verificationInvoiceDate: "verification_invoice_date",
-        verificationInvoiceCurrency: "verification_invoice_currency",
-      });
-    }),
+        verificationInvoiceDate: z.optional(
+          z.pipe(
+            z.custom<RFCDate>(x => x instanceof RFCDate),
+            z.transform(v => v.toString()),
+          ),
+        ),
+        verificationInvoiceCurrency: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          firstName: "first_name",
+          lastName: "last_name",
+          phoneNumber: "phone_number",
+          fromAddressSt: "from_address_st",
+          fromAddressCity: "from_address_city",
+          fromAddressState: "from_address_state",
+          fromAddressZip: "from_address_zip",
+          fromAddressCountryIso2: "from_address_country_iso2",
+          useMultiFactorRegistration: "use_multi_factor_registration",
+          verificationOption: "verification_option",
+          verificationPin: "verification_pin",
+          verificationInvoiceNumber: "verification_invoice_number",
+          verificationInvoiceAmount: "verification_invoice_amount",
+          verificationInvoiceDate: "verification_invoice_date",
+          verificationInvoiceCurrency: "verification_invoice_currency",
+        });
+      }),
+    )
   );
 
 export function fedExConnectExistingOwnAccountParametersToJSON(

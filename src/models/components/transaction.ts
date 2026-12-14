@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -44,9 +44,7 @@ import {
  * An object with details about the user who created the Transaction (purchased the label).
  *
  * @remarks
- * A value will be returned only for Transactions that can be associated with a specific user, e.g. when a logged-in
- * user purchases a label via the Shippo Web application; but not for Transactions purchased e.g. via the API using a ShippoToken,
- * which is associated with the account but not any specific user.
+ * A value will be returned only for Transactions that can be associated with a specific user, e.g. when a logged-in user purchases a label via the Shippo Web application; but not for Transactions purchased e.g. via the API using a ShippoToken, which is associated with the account but not any specific user.
  */
 export type CreatedBy = {
   firstName?: string | undefined;
@@ -58,8 +56,7 @@ export type CreatedBy = {
  * ID of the Rate object for which a Label has to be obtained.
  *
  * @remarks
- * If you purchase a label by calling the transaction endpoint without a rate (instalabel),
- * this field will be a simplified Rate object in the Transaction model returned from the POST request.
+ * If you purchase a label by calling the transaction endpoint without a rate (instalabel), this field will be a simplified Rate object in the Transaction model returned from the POST request.
  * Note, only rates less than 7 days old can be purchased to ensure up-to-date pricing.
  */
 export type TransactionRate = CoreRate | string;
@@ -78,10 +75,7 @@ export type Transaction = {
    */
   eta?: string | undefined;
   /**
-   * Print format of the [label](https://docs.goshippo.com/docs/shipments/shippinglabelsizes/). If empty, will use the default format set from
-   *
-   * @remarks
-   * [the Shippo dashboard.](https://apps.goshippo.com/settings/labels)
+   * Print format of the [label](https://docs.goshippo.com/docs/shipments/shippinglabelsizes/). If empty, will use the default format set from [the Shippo dashboard.](https://apps.goshippo.com/settings/labels)
    */
   labelFileType?: LabelFileTypeEnum | undefined;
   /**
@@ -89,14 +83,12 @@ export type Transaction = {
    *
    * @remarks
    * A value will only be returned if the Transactions has been processed successfully.
+   * The URL expires. The `Expires` query parameter gives the expiration time as a Unix timestamp in seconds. Before you download the label, compare `Expires` with the current time. If `Expires` is in the past, read the `object_created` value of the transaction. If `object_created` is more than one year ago, the label file is no longer available. Do not call `GET /transactions/{TransactionId}`. If `object_created` is less than one year ago, call `GET /transactions/{TransactionId}` to get a new `label_url`.
    */
   labelUrl?: string | undefined;
   messages?: Array<ResponseMessage> | undefined;
   /**
-   * A string of up to 100 characters that can be filled with any additional information you want to
-   *
-   * @remarks
-   * attach to the object.
+   * A string of up to 100 characters that can be filled with any additional information you want to attach to the object.
    */
   metadata?: string | undefined;
   /**
@@ -134,8 +126,7 @@ export type Transaction = {
    * ID of the Rate object for which a Label has to be obtained.
    *
    * @remarks
-   * If you purchase a label by calling the transaction endpoint without a rate (instalabel),
-   * this field will be a simplified Rate object in the Transaction model returned from the POST request.
+   * If you purchase a label by calling the transaction endpoint without a rate (instalabel), this field will be a simplified Rate object in the Transaction model returned from the POST request.
    * Note, only rates less than 7 days old can be purchased to ensure up-to-date pricing.
    */
   rate?: CoreRate | string | undefined;
@@ -168,19 +159,21 @@ export type Transaction = {
 };
 
 /** @internal */
-export const CreatedBy$inboundSchema: z.ZodMiniType<CreatedBy, unknown> = z
-  .pipe(
-    z.object({
-      first_name: z.optional(z.string()),
-      last_name: z.optional(z.string()),
-      username: z.optional(z.string()),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        "first_name": "firstName",
-        "last_name": "lastName",
-      });
-    }),
+export const CreatedBy$inboundSchema: z.ZodMiniType<CreatedBy, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        first_name: z.optional(z.string()),
+        last_name: z.optional(z.string()),
+        username: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "first_name": "firstName",
+          "last_name": "lastName",
+        });
+      }),
+    )
   );
 /** @internal */
 export type CreatedBy$Outbound = {
@@ -193,18 +186,20 @@ export type CreatedBy$Outbound = {
 export const CreatedBy$outboundSchema: z.ZodMiniType<
   CreatedBy$Outbound,
   CreatedBy
-> = z.pipe(
-  z.object({
-    firstName: z.optional(z.string()),
-    lastName: z.optional(z.string()),
-    username: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      firstName: "first_name",
-      lastName: "last_name",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      firstName: z.optional(z.string()),
+      lastName: z.optional(z.string()),
+      username: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        firstName: "first_name",
+        lastName: "last_name",
+      });
+    }),
+  )
 );
 
 export function createdByToJSON(createdBy: CreatedBy): string {
@@ -224,7 +219,9 @@ export function createdByFromJSON(
 export const TransactionRate$inboundSchema: z.ZodMiniType<
   TransactionRate,
   unknown
-> = z.union([CoreRate$inboundSchema, z.string()]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([CoreRate$inboundSchema, z.string()])
+);
 /** @internal */
 export type TransactionRate$Outbound = CoreRate$Outbound | string;
 
@@ -232,7 +229,9 @@ export type TransactionRate$Outbound = CoreRate$Outbound | string;
 export const TransactionRate$outboundSchema: z.ZodMiniType<
   TransactionRate$Outbound,
   TransactionRate
-> = z.union([CoreRate$outboundSchema, z.string()]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.union([CoreRate$outboundSchema, z.string()])
+);
 
 export function transactionRateToJSON(
   transactionRate: TransactionRate,
@@ -250,51 +249,61 @@ export function transactionRateFromJSON(
 }
 
 /** @internal */
-export const Transaction$inboundSchema: z.ZodMiniType<Transaction, unknown> = z
-  .pipe(
-    z.object({
-      commercial_invoice_url: z.optional(z.string()),
-      created_by: z.optional(z.nullable(z.lazy(() => CreatedBy$inboundSchema))),
-      eta: z.optional(z.string()),
-      label_file_type: z.optional(LabelFileTypeEnum$inboundSchema),
-      label_url: z.optional(z.string()),
-      messages: z.optional(z.array(ResponseMessage$inboundSchema)),
-      metadata: z.optional(z.string()),
-      object_created: z.optional(
-        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-      ),
-      object_id: z.optional(z.string()),
-      object_owner: z.optional(z.string()),
-      object_state: z.optional(ObjectStateEnum$inboundSchema),
-      object_updated: z.optional(
-        z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-      ),
-      parcel: z.optional(z.string()),
-      qr_code_url: z.optional(z.string()),
-      rate: z.optional(z.union([CoreRate$inboundSchema, z.string()])),
-      status: z.optional(TransactionStatusEnum$inboundSchema),
-      test: z.optional(z.boolean()),
-      tracking_number: z.optional(z.string()),
-      tracking_status: z.optional(TrackingStatusEnum$inboundSchema),
-      tracking_url_provider: z.optional(z.string()),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        "commercial_invoice_url": "commercialInvoiceUrl",
-        "created_by": "createdBy",
-        "label_file_type": "labelFileType",
-        "label_url": "labelUrl",
-        "object_created": "objectCreated",
-        "object_id": "objectId",
-        "object_owner": "objectOwner",
-        "object_state": "objectState",
-        "object_updated": "objectUpdated",
-        "qr_code_url": "qrCodeUrl",
-        "tracking_number": "trackingNumber",
-        "tracking_status": "trackingStatus",
-        "tracking_url_provider": "trackingUrlProvider",
-      });
-    }),
+export const Transaction$inboundSchema: z.ZodMiniType<Transaction, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        commercial_invoice_url: z.optional(z.string()),
+        created_by: z.optional(
+          z.nullable(z.lazy(() => CreatedBy$inboundSchema)),
+        ),
+        eta: z.optional(z.string()),
+        label_file_type: z.optional(LabelFileTypeEnum$inboundSchema),
+        label_url: z.optional(z.string()),
+        messages: z.optional(z.array(ResponseMessage$inboundSchema)),
+        metadata: z.optional(z.string()),
+        object_created: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        object_id: z.optional(z.string()),
+        object_owner: z.optional(z.string()),
+        object_state: z.optional(ObjectStateEnum$inboundSchema),
+        object_updated: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        parcel: z.optional(z.string()),
+        qr_code_url: z.optional(z.string()),
+        rate: z.optional(z.union([CoreRate$inboundSchema, z.string()])),
+        status: z.optional(TransactionStatusEnum$inboundSchema),
+        test: z.optional(z.boolean()),
+        tracking_number: z.optional(z.string()),
+        tracking_status: z.optional(TrackingStatusEnum$inboundSchema),
+        tracking_url_provider: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "commercial_invoice_url": "commercialInvoiceUrl",
+          "created_by": "createdBy",
+          "label_file_type": "labelFileType",
+          "label_url": "labelUrl",
+          "object_created": "objectCreated",
+          "object_id": "objectId",
+          "object_owner": "objectOwner",
+          "object_state": "objectState",
+          "object_updated": "objectUpdated",
+          "qr_code_url": "qrCodeUrl",
+          "tracking_number": "trackingNumber",
+          "tracking_status": "trackingStatus",
+          "tracking_url_provider": "trackingUrlProvider",
+        });
+      }),
+    )
   );
 /** @internal */
 export type Transaction$Outbound = {
@@ -324,50 +333,52 @@ export type Transaction$Outbound = {
 export const Transaction$outboundSchema: z.ZodMiniType<
   Transaction$Outbound,
   Transaction
-> = z.pipe(
-  z.object({
-    commercialInvoiceUrl: z.optional(z.string()),
-    createdBy: z.optional(z.nullable(z.lazy(() => CreatedBy$outboundSchema))),
-    eta: z.optional(z.string()),
-    labelFileType: z.optional(LabelFileTypeEnum$outboundSchema),
-    labelUrl: z.optional(z.string()),
-    messages: z.optional(z.array(ResponseMessage$outboundSchema)),
-    metadata: z.optional(z.string()),
-    objectCreated: z.optional(
-      z.pipe(z.date(), z.transform(v => v.toISOString())),
-    ),
-    objectId: z.optional(z.string()),
-    objectOwner: z.optional(z.string()),
-    objectState: z.optional(ObjectStateEnum$outboundSchema),
-    objectUpdated: z.optional(
-      z.pipe(z.date(), z.transform(v => v.toISOString())),
-    ),
-    parcel: z.optional(z.string()),
-    qrCodeUrl: z.optional(z.string()),
-    rate: z.optional(z.union([CoreRate$outboundSchema, z.string()])),
-    status: z.optional(TransactionStatusEnum$outboundSchema),
-    test: z.optional(z.boolean()),
-    trackingNumber: z.optional(z.string()),
-    trackingStatus: z.optional(TrackingStatusEnum$outboundSchema),
-    trackingUrlProvider: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      commercialInvoiceUrl: "commercial_invoice_url",
-      createdBy: "created_by",
-      labelFileType: "label_file_type",
-      labelUrl: "label_url",
-      objectCreated: "object_created",
-      objectId: "object_id",
-      objectOwner: "object_owner",
-      objectState: "object_state",
-      objectUpdated: "object_updated",
-      qrCodeUrl: "qr_code_url",
-      trackingNumber: "tracking_number",
-      trackingStatus: "tracking_status",
-      trackingUrlProvider: "tracking_url_provider",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      commercialInvoiceUrl: z.optional(z.string()),
+      createdBy: z.optional(z.nullable(z.lazy(() => CreatedBy$outboundSchema))),
+      eta: z.optional(z.string()),
+      labelFileType: z.optional(LabelFileTypeEnum$outboundSchema),
+      labelUrl: z.optional(z.string()),
+      messages: z.optional(z.array(ResponseMessage$outboundSchema)),
+      metadata: z.optional(z.string()),
+      objectCreated: z.optional(
+        z.pipe(z.date(), z.transform(v => v.toISOString())),
+      ),
+      objectId: z.optional(z.string()),
+      objectOwner: z.optional(z.string()),
+      objectState: z.optional(ObjectStateEnum$outboundSchema),
+      objectUpdated: z.optional(
+        z.pipe(z.date(), z.transform(v => v.toISOString())),
+      ),
+      parcel: z.optional(z.string()),
+      qrCodeUrl: z.optional(z.string()),
+      rate: z.optional(z.union([CoreRate$outboundSchema, z.string()])),
+      status: z.optional(TransactionStatusEnum$outboundSchema),
+      test: z.optional(z.boolean()),
+      trackingNumber: z.optional(z.string()),
+      trackingStatus: z.optional(TrackingStatusEnum$outboundSchema),
+      trackingUrlProvider: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        commercialInvoiceUrl: "commercial_invoice_url",
+        createdBy: "created_by",
+        labelFileType: "label_file_type",
+        labelUrl: "label_url",
+        objectCreated: "object_created",
+        objectId: "object_id",
+        objectOwner: "object_owner",
+        objectState: "object_state",
+        objectUpdated: "object_updated",
+        qrCodeUrl: "qr_code_url",
+        trackingNumber: "tracking_number",
+        trackingStatus: "tracking_status",
+        trackingUrlProvider: "tracking_url_provider",
+      });
+    }),
+  )
 );
 
 export function transactionToJSON(transaction: Transaction): string {

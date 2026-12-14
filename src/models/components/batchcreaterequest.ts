@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   BatchShipmentCreateRequest,
   BatchShipmentCreateRequest$Outbound,
@@ -19,23 +20,18 @@ export type BatchCreateRequest = {
    * ID of the Carrier Account object to use as the default for all shipments in this Batch.
    *
    * @remarks
-   * The carrier account can be changed on a per-shipment basis by changing the carrier_account in the
-   * corresponding BatchShipment object.
+   * The carrier account can be changed on a per-shipment basis by changing the carrier_account in the corresponding BatchShipment object.
    */
   defaultCarrierAccount: string;
   /**
    * Token of the service level to use as the default for all shipments in this Batch.
    *
    * @remarks
-   * The servicelevel can be changed on a per-shipment basis by changing the servicelevel_token in the
-   * corresponding BatchShipment object. [Servicelevel tokens can be found here.](/shippoapi/public-api/service-levels)
+   * The servicelevel can be changed on a per-shipment basis by changing the servicelevel_token in the corresponding BatchShipment object. [Servicelevel tokens can be found here.](/shippoapi/public-api/service-levels)
    */
   defaultServicelevelToken: string;
   /**
-   * Print format of the [label](https://docs.goshippo.com/docs/shipments/shippinglabelsizes/). If empty, will use the default format set from
-   *
-   * @remarks
-   * [the Shippo dashboard.](https://apps.goshippo.com/settings/labels)
+   * Print format of the [label](https://docs.goshippo.com/docs/shipments/shippinglabelsizes/). If empty, will use the default format set from [the Shippo dashboard.](https://apps.goshippo.com/settings/labels)
    */
   labelFiletype?: LabelFileTypeEnum | undefined;
   /**
@@ -61,22 +57,24 @@ export type BatchCreateRequest$Outbound = {
 export const BatchCreateRequest$outboundSchema: z.ZodMiniType<
   BatchCreateRequest$Outbound,
   BatchCreateRequest
-> = z.pipe(
-  z.object({
-    defaultCarrierAccount: z.string(),
-    defaultServicelevelToken: z.string(),
-    labelFiletype: z.optional(LabelFileTypeEnum$outboundSchema),
-    metadata: z.optional(z.string()),
-    batchShipments: z.array(BatchShipmentCreateRequest$outboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      defaultCarrierAccount: "default_carrier_account",
-      defaultServicelevelToken: "default_servicelevel_token",
-      labelFiletype: "label_filetype",
-      batchShipments: "batch_shipments",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      defaultCarrierAccount: z.string(),
+      defaultServicelevelToken: z.string(),
+      labelFiletype: z.optional(LabelFileTypeEnum$outboundSchema),
+      metadata: z.optional(z.string()),
+      batchShipments: z.array(BatchShipmentCreateRequest$outboundSchema),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        defaultCarrierAccount: "default_carrier_account",
+        defaultServicelevelToken: "default_servicelevel_token",
+        labelFiletype: "label_filetype",
+        batchShipments: "batch_shipments",
+      });
+    }),
+  )
 );
 
 export function batchCreateRequestToJSON(

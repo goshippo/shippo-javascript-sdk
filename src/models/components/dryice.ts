@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -23,17 +23,20 @@ export type DryIce = {
 };
 
 /** @internal */
-export const DryIce$inboundSchema: z.ZodMiniType<DryIce, unknown> = z.pipe(
-  z.object({
-    contains_dry_ice: z.optional(z.boolean()),
-    weight: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "contains_dry_ice": "containsDryIce",
-    });
-  }),
-);
+export const DryIce$inboundSchema: z.ZodMiniType<DryIce, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        contains_dry_ice: z.optional(z.boolean()),
+        weight: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "contains_dry_ice": "containsDryIce",
+        });
+      }),
+    )
+  );
 /** @internal */
 export type DryIce$Outbound = {
   contains_dry_ice?: boolean | undefined;
@@ -41,17 +44,19 @@ export type DryIce$Outbound = {
 };
 
 /** @internal */
-export const DryIce$outboundSchema: z.ZodMiniType<DryIce$Outbound, DryIce> = z
-  .pipe(
-    z.object({
-      containsDryIce: z.optional(z.boolean()),
-      weight: z.optional(z.string()),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        containsDryIce: "contains_dry_ice",
-      });
-    }),
+export const DryIce$outboundSchema: z.ZodMiniType<DryIce$Outbound, DryIce> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        containsDryIce: z.optional(z.boolean()),
+        weight: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          containsDryIce: "contains_dry_ice",
+        });
+      }),
+    )
   );
 
 export function dryIceToJSON(dryIce: DryIce): string {

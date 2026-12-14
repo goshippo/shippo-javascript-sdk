@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import * as components from "../components/index.js";
 
 export type ListOrdersGlobals = {
@@ -11,6 +12,10 @@ export type ListOrdersGlobals = {
    * Optional string used to pick a non-default API version to use. See our [API version](https://docs.goshippo.com/docs/api_concepts/apiversioning/) guide.
    */
   shippoApiVersion?: string | undefined;
+  /**
+   * Optional. The object ID of a Managed Shippo Account. Platform accounts set this to make the request on behalf of one of their managed accounts. See the [Platform accounts guide](https://docs.goshippo.com/platform-accounts/platform-using-accounts).
+   */
+  shippoAccountId?: string | undefined;
 };
 
 export type ListOrdersRequest = {
@@ -31,17 +36,11 @@ export type ListOrdersRequest = {
    */
   shopApp?: components.OrderShopAppEnum | undefined;
   /**
-   * Filter orders created after the input date and time (ISO 8601 UTC format).  This is based on the
-   *
-   * @remarks
-   * `placed_at` field, meaning when the order has been placed, not when the order object was created.
+   * Filter orders created after the input date and time (ISO 8601 UTC format). This is based on the `placed_at` field, meaning when the order has been placed, not when the order object was created.
    */
   startDate?: string | undefined;
   /**
-   * Filter orders created before the input date and time (ISO 8601 UTC format).  This is based on the
-   *
-   * @remarks
-   * `placed_at` field, meaning when the order has been placed, not when the order object was created.
+   * Filter orders created before the input date and time (ISO 8601 UTC format). This is based on the `placed_at` field, meaning when the order has been placed, not when the order object was created.
    */
   endDate?: string | undefined;
 };
@@ -60,23 +59,27 @@ export type ListOrdersRequest$Outbound = {
 export const ListOrdersRequest$outboundSchema: z.ZodMiniType<
   ListOrdersRequest$Outbound,
   ListOrdersRequest
-> = z.pipe(
-  z.object({
-    page: z._default(z.int(), 1),
-    results: z._default(z.int(), 25),
-    orderStatus: z.optional(z.array(components.OrderStatusEnum$outboundSchema)),
-    shopApp: z.optional(components.OrderShopAppEnum$outboundSchema),
-    startDate: z.optional(z.string()),
-    endDate: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      orderStatus: "order_status[]",
-      shopApp: "shop_app",
-      startDate: "start_date",
-      endDate: "end_date",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      page: z._default(z.int(), 1),
+      results: z._default(z.int(), 25),
+      orderStatus: z.optional(
+        z.array(components.OrderStatusEnum$outboundSchema),
+      ),
+      shopApp: z.optional(components.OrderShopAppEnum$outboundSchema),
+      startDate: z.optional(z.string()),
+      endDate: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        orderStatus: "order_status[]",
+        shopApp: "shop_app",
+        startDate: "start_date",
+        endDate: "end_date",
+      });
+    }),
+  )
 );
 
 export function listOrdersRequestToJSON(

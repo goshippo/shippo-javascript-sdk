@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -19,18 +19,14 @@ import {
  */
 export type CustomsExporterIdentification = {
   /**
-   * Economic Operators' Registration and Identification (EORI) number. Must start with a 2 character
+   * Economic Operators' Registration and Identification (EORI) number. Must start with a 2 character country code followed by a 6-17 character alphanumeric identifier (e.g. PL1234567890ABCDE).
    *
    * @remarks
-   * country code followed by a 6-17 character alphanumeric identifier (e.g. PL1234567890ABCDE).
    * [More information on EORI.](https://ec.europa.eu/taxation_customs/business/customs-procedures/general-overview/economic-operators-registration-identification-number-eori_en)
    */
   eoriNumber?: string | undefined;
   /**
-   * Tax identification that may be required to ship in certain countries. Typically used to assess duties on
-   *
-   * @remarks
-   * goods that are crossing a border.
+   * Tax identification that may be required to ship in certain countries. Typically used to assess duties on goods that are crossing a border.
    */
   taxId?: CustomsTaxIdentification | undefined;
 };
@@ -39,17 +35,19 @@ export type CustomsExporterIdentification = {
 export const CustomsExporterIdentification$inboundSchema: z.ZodMiniType<
   CustomsExporterIdentification,
   unknown
-> = z.pipe(
-  z.object({
-    eori_number: z.optional(z.string()),
-    tax_id: z.optional(CustomsTaxIdentification$inboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "eori_number": "eoriNumber",
-      "tax_id": "taxId",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      eori_number: z.optional(z.string()),
+      tax_id: z.optional(CustomsTaxIdentification$inboundSchema),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "eori_number": "eoriNumber",
+        "tax_id": "taxId",
+      });
+    }),
+  )
 );
 /** @internal */
 export type CustomsExporterIdentification$Outbound = {
@@ -61,17 +59,19 @@ export type CustomsExporterIdentification$Outbound = {
 export const CustomsExporterIdentification$outboundSchema: z.ZodMiniType<
   CustomsExporterIdentification$Outbound,
   CustomsExporterIdentification
-> = z.pipe(
-  z.object({
-    eoriNumber: z.optional(z.string()),
-    taxId: z.optional(CustomsTaxIdentification$outboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      eoriNumber: "eori_number",
-      taxId: "tax_id",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      eoriNumber: z.optional(z.string()),
+      taxId: z.optional(CustomsTaxIdentification$outboundSchema),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        eoriNumber: "eori_number",
+        taxId: "tax_id",
+      });
+    }),
+  )
 );
 
 export function customsExporterIdentificationToJSON(

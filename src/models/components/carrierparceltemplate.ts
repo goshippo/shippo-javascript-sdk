@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -51,23 +51,25 @@ export type CarrierParcelTemplate = {
 export const CarrierParcelTemplate$inboundSchema: z.ZodMiniType<
   CarrierParcelTemplate,
   unknown
-> = z.pipe(
-  z.object({
-    carrier: z.optional(z.string()),
-    distance_unit: z.optional(DistanceUnitEnum$inboundSchema),
-    height: z.optional(z.string()),
-    is_variable_dimensions: z.optional(z.boolean()),
-    length: z.optional(z.string()),
-    name: z.optional(z.string()),
-    token: z.optional(z.string()),
-    width: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "distance_unit": "distanceUnit",
-      "is_variable_dimensions": "isVariableDimensions",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      carrier: z.optional(z.string()),
+      distance_unit: z.optional(DistanceUnitEnum$inboundSchema),
+      height: z.optional(z.string()),
+      is_variable_dimensions: z.optional(z.boolean()),
+      length: z.optional(z.string()),
+      name: z.optional(z.string()),
+      token: z.optional(z.string()),
+      width: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "distance_unit": "distanceUnit",
+        "is_variable_dimensions": "isVariableDimensions",
+      });
+    }),
+  )
 );
 
 export function carrierParcelTemplateFromJSON(

@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -21,9 +21,11 @@ export type DangerousGoodsBiologicalMaterial = {
 export const DangerousGoodsBiologicalMaterial$inboundSchema: z.ZodMiniType<
   DangerousGoodsBiologicalMaterial,
   unknown
-> = z.object({
-  contains: z.optional(z.boolean()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    contains: z.optional(z.boolean()),
+  })
+);
 /** @internal */
 export type DangerousGoodsBiologicalMaterial$Outbound = {
   contains?: boolean | undefined;
@@ -33,9 +35,11 @@ export type DangerousGoodsBiologicalMaterial$Outbound = {
 export const DangerousGoodsBiologicalMaterial$outboundSchema: z.ZodMiniType<
   DangerousGoodsBiologicalMaterial$Outbound,
   DangerousGoodsBiologicalMaterial
-> = z.object({
-  contains: z.optional(z.boolean()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    contains: z.optional(z.boolean()),
+  })
+);
 
 export function dangerousGoodsBiologicalMaterialToJSON(
   dangerousGoodsBiologicalMaterial: DangerousGoodsBiologicalMaterial,

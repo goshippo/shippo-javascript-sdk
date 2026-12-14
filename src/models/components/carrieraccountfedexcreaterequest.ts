@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type CarrierAccountFedExCreateRequestParameters = {};
 
@@ -19,7 +20,7 @@ export const CarrierAccountFedExCreateRequestParameters$outboundSchema:
   z.ZodMiniType<
     CarrierAccountFedExCreateRequestParameters$Outbound,
     CarrierAccountFedExCreateRequestParameters
-  > = z.object({});
+  > = /* @__PURE__ */ lazySchema$(() => z.object({}));
 
 export function carrierAccountFedExCreateRequestParametersToJSON(
   carrierAccountFedExCreateRequestParameters:
@@ -42,12 +43,14 @@ export type CarrierAccountFedExCreateRequest$Outbound = {
 export const CarrierAccountFedExCreateRequest$outboundSchema: z.ZodMiniType<
   CarrierAccountFedExCreateRequest$Outbound,
   CarrierAccountFedExCreateRequest
-> = z.object({
-  carrier: z.literal("fedex"),
-  parameters: z.lazy(() =>
-    CarrierAccountFedExCreateRequestParameters$outboundSchema
-  ),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    carrier: z.literal("fedex"),
+    parameters: z.lazy(() =>
+      CarrierAccountFedExCreateRequestParameters$outboundSchema
+    ),
+  })
+);
 
 export function carrierAccountFedExCreateRequestToJSON(
   carrierAccountFedExCreateRequest: CarrierAccountFedExCreateRequest,

@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -81,37 +81,45 @@ export type Track = {
 };
 
 /** @internal */
-export const Track$inboundSchema: z.ZodMiniType<Track, unknown> = z.pipe(
-  z.object({
-    address_from: z.optional(TrackingStatusLocationBase$inboundSchema),
-    address_to: z.optional(TrackingStatusLocationBase$inboundSchema),
-    carrier: z.string(),
-    eta: z.optional(z.pipe(
-      z.iso.datetime({ offset: true }),
-      z.transform(v => new Date(v)),
-    )),
-    messages: z.array(z.string()),
-    metadata: z.optional(z.string()),
-    original_eta: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    servicelevel: z.optional(ServiceLevelWithParent$inboundSchema),
-    tracking_history: z.array(TrackingStatus$inboundSchema),
-    tracking_number: z.string(),
-    tracking_status: z.optional(TrackingStatus$inboundSchema),
-    transaction: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "address_from": "addressFrom",
-      "address_to": "addressTo",
-      "original_eta": "originalEta",
-      "tracking_history": "trackingHistory",
-      "tracking_number": "trackingNumber",
-      "tracking_status": "trackingStatus",
-    });
-  }),
-);
+export const Track$inboundSchema: z.ZodMiniType<Track, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        address_from: z.optional(TrackingStatusLocationBase$inboundSchema),
+        address_to: z.optional(TrackingStatusLocationBase$inboundSchema),
+        carrier: z.string(),
+        eta: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        messages: z.array(z.string()),
+        metadata: z.optional(z.string()),
+        original_eta: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        servicelevel: z.optional(ServiceLevelWithParent$inboundSchema),
+        tracking_history: z.array(TrackingStatus$inboundSchema),
+        tracking_number: z.string(),
+        tracking_status: z.optional(TrackingStatus$inboundSchema),
+        transaction: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "address_from": "addressFrom",
+          "address_to": "addressTo",
+          "original_eta": "originalEta",
+          "tracking_history": "trackingHistory",
+          "tracking_number": "trackingNumber",
+          "tracking_status": "trackingStatus",
+        });
+      }),
+    )
+  );
 /** @internal */
 export type Track$Outbound = {
   address_from?: TrackingStatusLocationBase$Outbound | undefined;
@@ -129,34 +137,36 @@ export type Track$Outbound = {
 };
 
 /** @internal */
-export const Track$outboundSchema: z.ZodMiniType<Track$Outbound, Track> = z
-  .pipe(
-    z.object({
-      addressFrom: z.optional(TrackingStatusLocationBase$outboundSchema),
-      addressTo: z.optional(TrackingStatusLocationBase$outboundSchema),
-      carrier: z.string(),
-      eta: z.optional(z.pipe(z.date(), z.transform(v => v.toISOString()))),
-      messages: z.array(z.string()),
-      metadata: z.optional(z.string()),
-      originalEta: z.optional(
-        z.pipe(z.date(), z.transform(v => v.toISOString())),
-      ),
-      servicelevel: z.optional(ServiceLevelWithParent$outboundSchema),
-      trackingHistory: z.array(TrackingStatus$outboundSchema),
-      trackingNumber: z.string(),
-      trackingStatus: z.optional(TrackingStatus$outboundSchema),
-      transaction: z.optional(z.string()),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        addressFrom: "address_from",
-        addressTo: "address_to",
-        originalEta: "original_eta",
-        trackingHistory: "tracking_history",
-        trackingNumber: "tracking_number",
-        trackingStatus: "tracking_status",
-      });
-    }),
+export const Track$outboundSchema: z.ZodMiniType<Track$Outbound, Track> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        addressFrom: z.optional(TrackingStatusLocationBase$outboundSchema),
+        addressTo: z.optional(TrackingStatusLocationBase$outboundSchema),
+        carrier: z.string(),
+        eta: z.optional(z.pipe(z.date(), z.transform(v => v.toISOString()))),
+        messages: z.array(z.string()),
+        metadata: z.optional(z.string()),
+        originalEta: z.optional(
+          z.pipe(z.date(), z.transform(v => v.toISOString())),
+        ),
+        servicelevel: z.optional(ServiceLevelWithParent$outboundSchema),
+        trackingHistory: z.array(TrackingStatus$outboundSchema),
+        trackingNumber: z.string(),
+        trackingStatus: z.optional(TrackingStatus$outboundSchema),
+        transaction: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          addressFrom: "address_from",
+          addressTo: "address_to",
+          originalEta: "original_eta",
+          trackingHistory: "tracking_history",
+          trackingNumber: "tracking_number",
+          trackingStatus: "tracking_status",
+        });
+      }),
+    )
   );
 
 export function trackToJSON(track: Track): string {

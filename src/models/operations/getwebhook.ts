@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type GetWebhookRequest = {
   /**
@@ -20,9 +21,11 @@ export type GetWebhookRequest$Outbound = {
 export const GetWebhookRequest$outboundSchema: z.ZodMiniType<
   GetWebhookRequest$Outbound,
   GetWebhookRequest
-> = z.object({
-  webhookId: z.string(),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    webhookId: z.string(),
+  })
+);
 
 export function getWebhookRequestToJSON(
   getWebhookRequest: GetWebhookRequest,

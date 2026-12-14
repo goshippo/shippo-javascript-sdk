@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import {
   LabelFileTypeEnum,
   LabelFileTypeEnum$outboundSchema,
@@ -12,10 +13,7 @@ import {
 export type TransactionCreateRequest = {
   async?: boolean | undefined;
   /**
-   * Print format of the [label](https://docs.goshippo.com/docs/shipments/shippinglabelsizes/). If empty, will use the default format set from
-   *
-   * @remarks
-   * [the Shippo dashboard.](https://apps.goshippo.com/settings/labels)
+   * Print format of the [label](https://docs.goshippo.com/docs/shipments/shippinglabelsizes/). If empty, will use the default format set from [the Shippo dashboard.](https://apps.goshippo.com/settings/labels)
    */
   labelFileType?: LabelFileTypeEnum | undefined;
   metadata?: string | undefined;
@@ -36,19 +34,21 @@ export type TransactionCreateRequest$Outbound = {
 export const TransactionCreateRequest$outboundSchema: z.ZodMiniType<
   TransactionCreateRequest$Outbound,
   TransactionCreateRequest
-> = z.pipe(
-  z.object({
-    async: z._default(z.boolean(), true),
-    labelFileType: z.optional(LabelFileTypeEnum$outboundSchema),
-    metadata: z.optional(z.string()),
-    rate: z.string(),
-    order: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      labelFileType: "label_file_type",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      async: z._default(z.boolean(), true),
+      labelFileType: z.optional(LabelFileTypeEnum$outboundSchema),
+      metadata: z.optional(z.string()),
+      rate: z.string(),
+      order: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        labelFileType: "label_file_type",
+      });
+    }),
+  )
 );
 
 export function transactionCreateRequestToJSON(

@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import * as components from "../components/index.js";
 
 export type UpdateCarrierAccountGlobals = {
@@ -11,6 +12,10 @@ export type UpdateCarrierAccountGlobals = {
    * Optional string used to pick a non-default API version to use. See our [API version](https://docs.goshippo.com/docs/api_concepts/apiversioning/) guide.
    */
   shippoApiVersion?: string | undefined;
+  /**
+   * Optional. The object ID of a Managed Shippo Account. Platform accounts set this to make the request on behalf of one of their managed accounts. See the [Platform accounts guide](https://docs.goshippo.com/platform-accounts/platform-using-accounts).
+   */
+  shippoAccountId?: string | undefined;
 };
 
 export type UpdateCarrierAccountRequest = {
@@ -34,19 +39,21 @@ export type UpdateCarrierAccountRequest$Outbound = {
 export const UpdateCarrierAccountRequest$outboundSchema: z.ZodMiniType<
   UpdateCarrierAccountRequest$Outbound,
   UpdateCarrierAccountRequest
-> = z.pipe(
-  z.object({
-    carrierAccountId: z.string(),
-    carrierAccountBase: z.optional(
-      components.CarrierAccountBase$outboundSchema,
-    ),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      carrierAccountId: "CarrierAccountId",
-      carrierAccountBase: "CarrierAccountBase",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      carrierAccountId: z.string(),
+      carrierAccountBase: z.optional(
+        components.CarrierAccountBase$outboundSchema,
+      ),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        carrierAccountId: "CarrierAccountId",
+        carrierAccountBase: "CarrierAccountBase",
+      });
+    }),
+  )
 );
 
 export function updateCarrierAccountRequestToJSON(

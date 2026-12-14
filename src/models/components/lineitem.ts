@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 import {
@@ -14,10 +14,9 @@ import {
 } from "./weightunitenum.js";
 
 /**
- * Line Items, and their corresponding abstract Products and Variants, might be exposed as a separate resource
+ * Line Items, and their corresponding abstract Products and Variants, might be exposed as a separate resource in the future. Currently it's a nested object within the order resource.
  *
  * @remarks
- * in the future. Currently it's a nested object within the order resource.
  *
  * A line item is an individual object in an order. For example, if your order contains a t-shirt, shorts, and a jacket, each item is represented by a line item.
  */
@@ -39,11 +38,7 @@ export type LineItem = {
    */
   maxDeliveryTime?: Date | undefined;
   /**
-   * The date and time this item needs to be fulfilled by, i.e. by when the shipping label needs to be
-   *
-   * @remarks
-   * created and handed over to the carrier. This value is used by some platforms such as eBay to measure
-   * a seller's handling time and performance. It will be displayed in the Shippo dashboard.
+   * The date and time this item needs to be fulfilled by, i.e. by when the shipping label needs to be created and handed over to the carrier. This value is used by some platforms such as eBay to measure a seller's handling time and performance. It will be displayed in the Shippo dashboard.
    */
   maxShipTime?: Date | undefined;
   /**
@@ -71,10 +66,7 @@ export type LineItem = {
    */
   variantTitle?: string | undefined;
   /**
-   * Total weight of this/these item(s). Instead of specifying the weight of all items,
-   *
-   * @remarks
-   * you can also set the `total_weight` value of the order object.
+   * Total weight of this/these item(s). Instead of specifying the weight of all items, you can also set the `total_weight` value of the order object.
    */
   weight?: string | undefined;
   /**
@@ -88,37 +80,46 @@ export type LineItem = {
 };
 
 /** @internal */
-export const LineItem$inboundSchema: z.ZodMiniType<LineItem, unknown> = z.pipe(
-  z.object({
-    currency: z.optional(z.string()),
-    manufacture_country: z.optional(z.string()),
-    max_delivery_time: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    max_ship_time: z.optional(
-      z.pipe(z.iso.datetime({ offset: true }), z.transform(v => new Date(v))),
-    ),
-    quantity: z.optional(z.int()),
-    sku: z.optional(z.string()),
-    title: z.optional(z.string()),
-    total_price: z.optional(z.string()),
-    variant_title: z.optional(z.string()),
-    weight: z.optional(z.string()),
-    weight_unit: z.optional(WeightUnitEnum$inboundSchema),
-    object_id: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "manufacture_country": "manufactureCountry",
-      "max_delivery_time": "maxDeliveryTime",
-      "max_ship_time": "maxShipTime",
-      "total_price": "totalPrice",
-      "variant_title": "variantTitle",
-      "weight_unit": "weightUnit",
-      "object_id": "objectId",
-    });
-  }),
-);
+export const LineItem$inboundSchema: z.ZodMiniType<LineItem, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        currency: z.optional(z.string()),
+        manufacture_country: z.optional(z.string()),
+        max_delivery_time: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        max_ship_time: z.optional(
+          z.pipe(
+            z.iso.datetime({ offset: true }),
+            z.transform(v => new Date(v)),
+          ),
+        ),
+        quantity: z.optional(z.int()),
+        sku: z.optional(z.string()),
+        title: z.optional(z.string()),
+        total_price: z.optional(z.string()),
+        variant_title: z.optional(z.string()),
+        weight: z.optional(z.string()),
+        weight_unit: z.optional(WeightUnitEnum$inboundSchema),
+        object_id: z.optional(z.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "manufacture_country": "manufactureCountry",
+          "max_delivery_time": "maxDeliveryTime",
+          "max_ship_time": "maxShipTime",
+          "total_price": "totalPrice",
+          "variant_title": "variantTitle",
+          "weight_unit": "weightUnit",
+          "object_id": "objectId",
+        });
+      }),
+    )
+  );
 /** @internal */
 export type LineItem$Outbound = {
   currency?: string | undefined;
@@ -139,36 +140,38 @@ export type LineItem$Outbound = {
 export const LineItem$outboundSchema: z.ZodMiniType<
   LineItem$Outbound,
   LineItem
-> = z.pipe(
-  z.object({
-    currency: z.optional(z.string()),
-    manufactureCountry: z.optional(z.string()),
-    maxDeliveryTime: z.optional(
-      z.pipe(z.date(), z.transform(v => v.toISOString())),
-    ),
-    maxShipTime: z.optional(
-      z.pipe(z.date(), z.transform(v => v.toISOString())),
-    ),
-    quantity: z.optional(z.int()),
-    sku: z.optional(z.string()),
-    title: z.optional(z.string()),
-    totalPrice: z.optional(z.string()),
-    variantTitle: z.optional(z.string()),
-    weight: z.optional(z.string()),
-    weightUnit: z.optional(WeightUnitEnum$outboundSchema),
-    objectId: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      manufactureCountry: "manufacture_country",
-      maxDeliveryTime: "max_delivery_time",
-      maxShipTime: "max_ship_time",
-      totalPrice: "total_price",
-      variantTitle: "variant_title",
-      weightUnit: "weight_unit",
-      objectId: "object_id",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      currency: z.optional(z.string()),
+      manufactureCountry: z.optional(z.string()),
+      maxDeliveryTime: z.optional(
+        z.pipe(z.date(), z.transform(v => v.toISOString())),
+      ),
+      maxShipTime: z.optional(
+        z.pipe(z.date(), z.transform(v => v.toISOString())),
+      ),
+      quantity: z.optional(z.int()),
+      sku: z.optional(z.string()),
+      title: z.optional(z.string()),
+      totalPrice: z.optional(z.string()),
+      variantTitle: z.optional(z.string()),
+      weight: z.optional(z.string()),
+      weightUnit: z.optional(WeightUnitEnum$outboundSchema),
+      objectId: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        manufactureCountry: "manufacture_country",
+        maxDeliveryTime: "max_delivery_time",
+        maxShipTime: "max_ship_time",
+        totalPrice: "total_price",
+        variantTitle: "variant_title",
+        weightUnit: "weight_unit",
+        objectId: "object_id",
+      });
+    }),
+  )
 );
 
 export function lineItemToJSON(lineItem: LineItem): string {

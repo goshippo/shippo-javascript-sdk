@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
@@ -27,17 +27,19 @@ export type UPSReferenceFields = {
 export const UPSReferenceFields$inboundSchema: z.ZodMiniType<
   UPSReferenceFields,
   unknown
-> = z.pipe(
-  z.object({
-    prefix: z.optional(z.string()),
-    value: z.optional(z.string()),
-    ref_sort: z.optional(z.int()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "ref_sort": "refSort",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      prefix: z.optional(z.string()),
+      value: z.optional(z.string()),
+      ref_sort: z.optional(z.int()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "ref_sort": "refSort",
+      });
+    }),
+  )
 );
 /** @internal */
 export type UPSReferenceFields$Outbound = {
@@ -50,17 +52,19 @@ export type UPSReferenceFields$Outbound = {
 export const UPSReferenceFields$outboundSchema: z.ZodMiniType<
   UPSReferenceFields$Outbound,
   UPSReferenceFields
-> = z.pipe(
-  z.object({
-    prefix: z.optional(z.string()),
-    value: z.optional(z.string()),
-    refSort: z.optional(z.int()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      refSort: "ref_sort",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      prefix: z.optional(z.string()),
+      value: z.optional(z.string()),
+      refSort: z.optional(z.int()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        refSort: "ref_sort",
+      });
+    }),
+  )
 );
 
 export function upsReferenceFieldsToJSON(

@@ -3,23 +3,17 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdkvalidationerror.js";
 
 export type EmbeddedAuthorization = {
   /**
-   * The encoded JSON Web Token. Pass it on subsequent API requests as
-   *
-   * @remarks
-   * `Authorization: JWT <JWT_TOKEN>`.
+   * The encoded JSON Web Token. Pass it on subsequent API requests as `Authorization: JWT <JWT_TOKEN>`.
    */
   token?: string | undefined;
   /**
-   * Unix timestamp (seconds) of when the token expires. This matches the `exp` claim
-   *
-   * @remarks
-   * inside the token itself. Tokens are valid for 12 hours from issue.
+   * Unix timestamp (seconds) of when the token expires. This matches the `exp` claim inside the token itself. Tokens are valid for 12 hours from issue.
    */
   expiresIn?: number | undefined;
 };
@@ -28,10 +22,12 @@ export type EmbeddedAuthorization = {
 export const EmbeddedAuthorization$inboundSchema: z.ZodMiniType<
   EmbeddedAuthorization,
   unknown
-> = z.object({
-  token: z.optional(z.string()),
-  expiresIn: z.optional(z.int()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    token: z.optional(z.string()),
+    expiresIn: z.optional(z.int()),
+  })
+);
 
 export function embeddedAuthorizationFromJSON(
   jsonString: string,
